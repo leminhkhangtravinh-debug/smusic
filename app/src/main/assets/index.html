@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>S-Music Sự Kiện</title>
+<style>
+:root{--bg:#000;--panel:#1c1c1e;--row:#2c2c2e;--text:#fff;--sub:#98989f;--red:#ff453a;--le:#ff9f0a;--vn:#bf5af2;--hu:#30d158;--blue:#0a84ff;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.3 -apple-system,"SF Pro Text",Roboto,system-ui,sans-serif;user-select:none;overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#ff375f,#bf5af2);display:grid;place-items:center;font-weight:800;font-size:21px;flex:none}
+.brand{flex:1;min-width:0}
+h1{font-size:17px;margin:0;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.by{font-size:11px;color:var(--sub);user-select:text}
+button{font:inherit;color:inherit;border:0;background:var(--row);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0;touch-action:manipulation}
+button:active{opacity:.6}
+button:focus-visible{outline:2px solid var(--blue)}
+button:disabled{opacity:.3}
+svg{width:18px;height:18px;fill:currentColor;flex:none}
+#stopAll{background:var(--red);height:34px;padding:0 14px;font-weight:700;white-space:nowrap}
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(250px,1fr));gap:8px;overflow-x:auto}
+section{background:var(--panel);border-radius:18px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.head{display:flex;align-items:center;gap:6px;padding:8px 8px 6px 12px}
+h2{font-size:16px;margin:0;flex:1;color:var(--c)}
+.head button{height:30px;padding:0 10px;font-size:13px;font-weight:600}
+.head .add{background:var(--c);color:#000}
+ol{list-style:none;margin:0;padding:0 8px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+li{display:flex;align-items:center;gap:6px;background:var(--row);border-radius:12px;min-height:40px;flex:none;padding-right:4px;border:1.5px solid transparent}
+li.sel{border-color:var(--c)}
+li.on{background:color-mix(in srgb,var(--c) 30%,var(--row))}
+.pick{flex:1;min-width:0;background:none;justify-content:flex-start;text-align:left;align-self:stretch;padding:4px 6px 4px 10px;gap:8px}
+.num{color:var(--sub);font-size:12px;min-width:16px;font-variant-numeric:tabular-nums}
+li.on .num{color:var(--c)}
+.name{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.tool{width:32px;height:32px;background:#48484a;flex:none}
+.tool.del{background:none;color:var(--red)}
+.tool.del.armed{width:auto;padding:0 8px;background:var(--red);color:#fff;font-weight:700}
+.empty{margin:auto;text-align:center;color:var(--sub);padding:10px;font-size:13px}
+.deck{padding:6px 10px 10px;border-top:1px solid #38383a;display:flex;flex-direction:column;gap:5px}
+.now{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:600}
+.time{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:0;background:transparent;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--fill,var(--c)) var(--p,0%),#48484a var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-6px;box-shadow:0 1px 4px #0008}
+.seek{height:16px}
+.seek::-webkit-slider-thumb{width:12px!important;height:12px!important;margin-top:-3px!important}
+.btns{display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+.btns button{height:40px;font-weight:700;font-size:15px}
+.play{background:var(--c);color:#000}
+.vol{display:flex;align-items:center;gap:6px}
+.vol button{width:34px;height:30px;font-size:20px;flex:none}
+.pct{font-size:12px;color:var(--sub);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#msg{position:fixed;left:50%;top:10px;transform:translateX(-50%);background:#48484af2;padding:9px 16px;border-radius:20px;z-index:5;max-width:90%;text-align:center}
+@media (max-height:340px){.by,.seek{display:none}.btns button{height:32px}}
+@media (orientation:landscape){main{grid-template-columns:repeat(3,minmax(0,1fr));overflow-x:hidden}}
+@media (orientation:landscape) and (max-width:760px){.head{padding-left:8px;gap:4px}h2{font-size:14px}.head button{padding:0 7px;font-size:12px}.time{font-size:11px}.btns button{font-size:13px}.pct,.long{display:none}h2{white-space:nowrap}.tool{width:28px}.pick{padding-left:6px;gap:5px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">S</div><div class="brand"><h1>S-Music Sự Kiện</h1><div class="by">Tác giả: MC Trường Sinh · ĐT: 0977 15 9919</div></div>
+<button id="stopAll"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Dừng tất cả</button></header>
+<main id="main"></main>
+</div>
+<div id="msg" role="status" hidden></div>
+<script>
+(()=>{
+const PANELS=[['le','Nhạc lễ'],['vn','Văn nghệ'],['hu','Hiệu ứng']];
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const PLAY=ic('M7 4.5v15l13-7.5z'),PAUSE=ic('M6 5h4v14H6zM14 5h4v14h-4z'),STOP=ic('M6 6h12v12H6z'),UP=ic('M12 7l7 8H5z'),DOWN=ic('M12 17l-7-8h14z'),DEL=ic('M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z');
+let db=null,msgT;
+const say=t=>{const m=document.getElementById('msg');m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>m.hidden=true,3500)};
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+function openDb(){return new Promise((ok,no)=>{const r=indexedDB.open('smusic',1);r.onupgradeneeded=()=>{r.result.createObjectStore('files');r.result.createObjectStore('state')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const store=(n,m='readonly')=>db.transaction(n,m).objectStore(n);
+const warn=()=>say('Không lưu được. Kiểm tra bộ nhớ máy; nhạc có thể mất khi đóng app.');
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+const decks=PANELS.map(([key,label])=>{
+ const el=document.createElement('section');el.id=key;el.style.setProperty('--c',`var(--${key})`);
+ el.innerHTML=`<div class="head"><h2>${label}</h2><button class="edit">Sửa</button><button class="add">+ Thêm<span class="long">&nbsp;nhạc</span></button><input type="file" accept="audio/*" multiple hidden></div><ol></ol>
+ <div class="deck"><div class="now"><span class="title">Chưa chọn bài</span><span class="time">0:00 / 0:00</span></div>
+ <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Tua bài ${label}">
+ <div class="btns"><button class="play"></button><button class="stop">${STOP}Dừng</button></div>
+ <div class="vol"><button class="minus" aria-label="Giảm âm lượng">−</button><input class="level" type="range" min="0" max="100" value="80" aria-label="Âm lượng ${label}"><button class="plus" aria-label="Tăng âm lượng">+</button><span class="pct"></span></div></div>`;
+ document.getElementById('main').append(el);
+ const $=s=>el.querySelector(s),audio=new Audio();
+ const d={key,tracks:[],sel:null,cur:null,vol:80,editing:false,armed:null,url:null,audio};
+ const find=id=>d.tracks.find(t=>t.id===id);
+ d.save=()=>{if(db)try{const r=store('state','readwrite').put({tracks:d.tracks,vol:d.vol},key);r.transaction.onabort=warn}catch(e){warn()}};
+ function deck(){
+  const t=find(d.cur)||find(d.sel);
+  $('.title').textContent=t?t.name:'Chưa chọn bài';
+  const playing=d.cur!=null&&!audio.paused;
+  $('.play').innerHTML=playing?PAUSE+'Tạm dừng':PLAY+'Phát';
+  $('.play').disabled=!d.tracks.length;
+  el.querySelectorAll('li').forEach(li=>{li.classList.toggle('on',li.dataset.id===d.cur);li.classList.toggle('sel',li.dataset.id===d.sel)});
+  progress();
+ }
+ function progress(){
+  const dur=d.cur!=null&&isFinite(audio.duration)?audio.duration:0,pos=dur?audio.currentTime:0;
+  $('.time').textContent=fmt(pos)+' / '+fmt(dur);
+  const s=$('.seek');s.value=dur?pos/dur*1000:0;s.style.setProperty('--p',s.value/10+'%');s.disabled=!dur;
+ }
+ function list(){
+  const ol=$('ol'),top=ol.scrollTop;ol.textContent='';
+  if(!d.tracks.length)ol.innerHTML='<div class="empty">Chưa có bài nào.<br>Bấm “Thêm nhạc” để chọn file trong máy.</div>';
+  d.tracks.forEach((t,i)=>{
+   const li=document.createElement('li');li.dataset.id=t.id;
+   const b=document.createElement('button');b.className='pick';b.innerHTML=`<span class="num">${i+1}</span><span class="name"></span>`;
+   b.querySelector('.name').textContent=t.name;b.onclick=()=>{d.sel=t.id;start(t.id)};li.append(b);
+   if(d.editing){
+    const tool=(cls,html,label,fn,off)=>{const x=document.createElement('button');x.className='tool '+cls;x.innerHTML=html;x.setAttribute('aria-label',label);x.disabled=!!off;x.onclick=fn;li.append(x)};
+    tool('up',UP,'Chuyển lên',()=>move(i,-1),i===0);
+    tool('down',DOWN,'Chuyển xuống',()=>move(i,1),i===d.tracks.length-1);
+    const armed=d.armed===t.id;
+    tool('del'+(armed?' armed':''),armed?'Xóa?':DEL,'Xóa bài',()=>{if(!armed){d.armed=t.id;list()}else remove(t.id)});
+   }
+   ol.append(li);
+  });
+  ol.scrollTop=top;deck();
+ }
+ function move(i,by){const a=d.tracks;[a[i],a[i+by]]=[a[i+by],a[i]];d.armed=null;d.save();list()}
+ function remove(id){
+  if(d.cur===id)d.stop();
+  d.tracks=d.tracks.filter(t=>t.id!==id);if(d.sel===id)d.sel=d.tracks[0]?.id??null;
+  if(db)store('files','readwrite').delete(id);d.armed=null;d.save();list();
+ }
+ let ticket=0;
+ async function start(id){
+  const mine=++ticket,t=find(id);if(!t)return;
+  audio.pause();
+  let blob=t.blob;
+  if(!blob)try{blob=await req(store('files').get(id))}catch(e){}
+  if(mine!==ticket)return;
+  if(!blob){say('Không mở được bài này. Hãy xóa rồi thêm lại.');return}
+  if(d.url)URL.revokeObjectURL(d.url);
+  d.url=URL.createObjectURL(blob);audio.src=d.url;audio.volume=d.vol/100;d.cur=id;d.sel=id;deck();
+  audio.play().catch(e=>{if(e.name!=='AbortError'){say('Không phát được file: '+t.name);d.stop()}});
+ }
+ d.stop=()=>{ticket++;audio.pause();audio.removeAttribute('src');audio.load();if(d.url)URL.revokeObjectURL(d.url);d.url=null;d.cur=null;deck()};
+ function setVol(v){d.vol=Math.max(0,Math.min(100,Math.round(v)));audio.volume=d.vol/100;const r=$('.level');r.value=d.vol;r.style.setProperty('--p',d.vol+'%');$('.pct').textContent=d.vol+'%'}
+ $('.add').onclick=()=>$('input[type=file]').click();
+ $('input[type=file]').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';let n=0;
+  for(const f of files){
+   const id=key+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+   const t={id,name:f.name.replace(/\.[^.]+$/,'')};
+   try{if(!db)throw 0;const tx=db.transaction('files','readwrite');tx.objectStore('files').put(f,id);
+    await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=tx.onerror=no})}
+   catch(err){t.blob=f;warn()}
+   d.tracks.push(t);n++;
+   if(!d.sel)d.sel=id;list();
+  }
+  d.save();if(n)say('Đã thêm '+n+' bài vào '+label);
+ };
+ $('.edit').onclick=()=>{d.editing=!d.editing;d.armed=null;$('.edit').textContent=d.editing?'Xong':'Sửa';list()};
+ $('.play').onclick=()=>{if(d.cur!=null){audio.paused?audio.play().catch(()=>{}):audio.pause()}else start(d.sel??d.tracks[0]?.id)};
+ $('.stop').onclick=d.stop;
+ $('.level').oninput=e=>{setVol(+e.target.value);d.save()};
+ $('.minus').onclick=()=>{setVol(d.vol-5);d.save()};
+ $('.plus').onclick=()=>{setVol(d.vol+5);d.save()};
+ $('.seek').oninput=e=>{if(isFinite(audio.duration))audio.currentTime=e.target.value/1000*audio.duration;progress()};
+ audio.onplay=audio.onpause=deck;audio.ontimeupdate=audio.onloadedmetadata=progress;
+ /* Hết bài thì dừng và chọn sẵn bài kế tiếp, không tự phát */
+ audio.onended=()=>{const i=d.tracks.findIndex(t=>t.id===d.cur);if(key!=='hu'&&i>=0&&d.tracks[i+1])d.sel=d.tracks[i+1].id;d.stop()};
+ d.load=s=>{if(s){const added=d.tracks;d.tracks=[...(s.tracks||[]),...added];d.vol=s.vol??80;d.sel=d.tracks[0]?.id??null}setVol(d.vol);list()};
+ d.load();return d;
+});
+document.getElementById('stopAll').onclick=()=>decks.forEach(d=>d.stop());
+(async()=>{try{db=await openDb();for(const d of decks)d.load(await req(store('state').get(d.key)));navigator.storage?.persist?.()}catch(e){warn()}})();
+let lock;const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};
+document.addEventListener('pointerdown',()=>{if(!lock||lock.released)wake()});
+})();
+</script>
+</body>
+</html>

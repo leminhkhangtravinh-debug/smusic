@@ -1,0 +1,16 @@
+TẠO FILE APK CHO S- MUSIC SỰ KIỆN
+
+Cách 1: Android Studio (máy tính)
+1. Giải nén, chọn File > Open, mở thư mục này.
+2. Chờ đồng bộ xong (cần mạng).
+3. Chọn Build > Build App Bundle(s) / APK(s) > Build APK(s).
+4. File nằm ở app/build/outputs/apk/debug/app-debug.apk. Chép sang điện thoại và cài.
+
+Cách 2: GitHub (không cần cài phần mềm)
+1. Tạo một repository mới, tải toàn bộ nội dung thư mục này lên, giữ nguyên cấu trúc,
+   gồm cả thư mục ẩn .github.
+2. Vào tab Actions, chọn "Build APK", bấm Run workflow.
+3. Chạy xong, tải mục S-Music-Su-Kien-APK ở cuối trang, giải nén lấy file APK.
+
+Lưu ý: bản debug dùng để cài trực tiếp. Mỗi lần build trên máy khác nhau có thể
+phải gỡ bản cũ trước khi cài bản mới (danh sách nhạc đã thêm sẽ mất).
