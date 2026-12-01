@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private static final int PERMS = 2;
 
     private WebView web;
+    private final StreamBridge stream = new StreamBridge();
     private ValueCallback<Uri[]> fileCallback;
 
     @Override
@@ -50,6 +51,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         web.addJavascriptInterface(new Saver(), "AndroidSave");
+        web.addJavascriptInterface(stream, "AndroidStream");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -153,6 +155,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stream.stop();
         web.destroy();
         super.onDestroy();
     }
