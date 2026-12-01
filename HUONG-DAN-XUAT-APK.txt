@@ -1,0 +1,18 @@
+XUẤT FILE APK (không cần cài Android Studio)
+
+Cách 1: dùng GitHub
+1. Đăng ký / đăng nhập github.com, bấm New repository, đặt tên slive, bấm Create.
+2. Giải nén file zip trên máy tính.
+3. Trong repo: "uploading an existing file", kéo TẤT CẢ nội dung bên trong thư mục android vào
+   (app, build.gradle, settings.gradle, .github), rồi bấm Commit changes.
+4. Kiểm tra repo có file .github/workflows/build-apk.yml.
+   Nếu thiếu: Add file > Create new file, gõ đúng tên đó và dán nội dung file vào.
+5. Mở tab Actions > Build APK. Đợi chạy xong (dấu tích xanh).
+6. Bấm vào lần chạy đó, tải S-Live-Studio-APK ở mục Artifacts, giải nén được app-debug.apk.
+7. Chép APK vào điện thoại (Android 10 trở lên), mở lên, cho phép cài từ nguồn không xác định.
+
+Cách 2: dùng Android Studio
+Open thư mục android > đợi đồng bộ > Build > Build APK(s).
+
+Lưu ý: đây là bản debug. Bản build lần sau có thể phải gỡ app cũ rồi mới cài được.
+Nếu Actions báo dấu X đỏ, chụp màn hình phần lỗi và gửi lại.
