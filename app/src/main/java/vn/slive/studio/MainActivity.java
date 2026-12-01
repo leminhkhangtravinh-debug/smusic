@@ -3,7 +3,10 @@ package vn.slive.studio;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ContentResolver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -33,6 +36,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final int PICK = 1;
     private static final int PERMS = 2;
+    private static final int ACCOUNT = 3;
 
     private WebView web;
     private final StreamBridge stream = new StreamBridge();
@@ -52,6 +56,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         web.addJavascriptInterface(new Saver(), "AndroidSave");
         web.addJavascriptInterface(stream, "AndroidStream");
+        web.addJavascriptInterface(new Account(), "AndroidAccount");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -121,6 +126,19 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
+        if (code == ACCOUNT) {
+            if (result == RESULT_OK && data != null) {
+                try {
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("id", data.getStringExtra("id"));
+                    o.put("server", data.getStringExtra("server"));
+                    o.put("key", data.getStringExtra("key"));
+                    web.evaluateJavascript("window.slAccount&&window.slAccount(" + o + ")", null);
+                } catch (Exception ignored) {
+                }
+            }
+            return;
+        }
         if (code != PICK || fileCallback == null) return;
         Uri[] uris = null;
         if (result == RESULT_OK && data != null) {
@@ -158,6 +176,57 @@ public class MainActivity extends Activity {
         stream.stop();
         web.destroy();
         super.onDestroy();
+    }
+
+    /** Đăng nhập trên trang chính thức để lấy khoá luồng; không nhận mật khẩu. */
+    private class Account {
+        @JavascriptInterface
+        public void open(String id, String title, String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                Intent i = new Intent(MainActivity.this, AccountActivity.class);
+                i.putExtra("id", id).putExtra("title", title).putExtra("url", url);
+                startActivityForResult(i, ACCOUNT);
+            });
+        }
+
+        @JavascriptInterface
+        public void browser(String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String clipboard() {
+            final String[] out = {""};
+            final Object lock = new Object();
+            runOnUiThread(() -> {
+                try {
+                    ClipboardManager m = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    ClipData d = m.getPrimaryClip();
+                    if (d != null && d.getItemCount() > 0 && d.getItemAt(0).getText() != null) out[0] = d.getItemAt(0).getText().toString();
+                } catch (Exception ignored) {
+                }
+                synchronized (lock) { lock.notifyAll(); }
+            });
+            synchronized (lock) {
+                try { lock.wait(800); } catch (InterruptedException ignored) { }
+            }
+            return out[0];
+        }
+
+        @JavascriptInterface
+        public void logout() {
+            runOnUiThread(() -> {
+                android.webkit.CookieManager.getInstance().removeAllCookies(null);
+                android.webkit.WebStorage.getInstance().deleteAllData();
+            });
+        }
     }
 
     /** Ghi video quay được vào thư mục Tải xuống, nhận từng đoạn từ trang web. */

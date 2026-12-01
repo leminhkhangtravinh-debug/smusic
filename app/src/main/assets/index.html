@@ -171,6 +171,93 @@ body.live #inline{top:62px!important}
 @media(orientation:landscape){#sheet{height:100dvh;border-radius:14px 0 0 14px}}
 @media(orientation:landscape) and (max-height:520px){.side i{width:28px;height:28px;font-size:16px}.side span{display:none}.side{min-width:34px}#tabs button i{font-size:18px;height:18px}#tabs button{font-size:9px;gap:1px}.go{padding:7px;font-size:14px}}
 @media(max-width:400px){.side{min-width:46px;padding:2px}.go{font-size:15px}#controls{gap:3px;padding-left:6px;padding-right:6px}}
+
+/* ===== v2.3: kính trong suốt kiểu iOS, nhiều màu, bo tròn ===== */
+:root{--gl:rgba(46,48,66,.42);--gl-line:rgba(255,255,255,.22);--cell:rgba(255,255,255,.1);--sep:rgba(255,255,255,.12);--dim:#b4b7c9}
+body{background:radial-gradient(60% 38% at 12% 6%,rgba(43,76,255,.55),transparent 70%),radial-gradient(52% 40% at 96% 26%,rgba(255,45,146,.42),transparent 70%),radial-gradient(60% 46% at 20% 100%,rgba(0,212,170,.38),transparent 70%),radial-gradient(54% 44% at 100% 100%,rgba(191,90,242,.45),transparent 70%),#07080f}
+.glass,#sheet,#tabs,#inline,#liveBar,#toast{background:var(--gl);border:1px solid var(--gl-line);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+#stage{border-radius:26px;box-shadow:0 12px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14)}
+body.live #stage{border-radius:0;box-shadow:none}
+header .round,#connBtn,#editChip{background:var(--gl);border:1px solid var(--gl-line);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.seg{background:rgba(255,255,255,.12);border-radius:14px}.seg button{border-radius:11px}
+.seg button.on,.seg button.on:hover{background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 3px 12px rgba(10,132,255,.5)}
+button{border-radius:16px;background:rgba(255,255,255,.14)}
+button:hover{background:rgba(255,255,255,.22)}
+/* Thanh tab nổi, mỗi mục một màu */
+#tabs{margin:0 8px max(8px,env(safe-area-inset-bottom));padding:5px 4px;border-radius:30px}
+#tabs button,#tabs button:hover,#tabs button.on{border-radius:20px;color:var(--tc);padding:3px 0 2px}
+#tabs button i{width:38px;height:30px;border-radius:13px;font-size:22px;height:30px;transition:.25s}
+#tabs button.on i{background:linear-gradient(145deg,var(--tc),var(--tc2));color:#fff;box-shadow:0 4px 16px var(--tg)}
+#tabs button.on{color:#fff}
+#tabs button:nth-child(1){--tc:#ff453a;--tc2:#ff2d92;--tg:rgba(255,69,58,.6)}
+#tabs button:nth-child(2){--tc:#0a84ff;--tc2:#5e5ce6;--tg:rgba(10,132,255,.6)}
+#tabs button:nth-child(3){--tc:#bf5af2;--tc2:#7d2ae8;--tg:rgba(191,90,242,.6)}
+#tabs button:nth-child(4){--tc:#ff9f0a;--tc2:#ff6a00;--tg:rgba(255,159,10,.6)}
+#tabs button:nth-child(5){--tc:#ff375f;--tc2:#bf2a8c;--tg:rgba(255,55,95,.6)}
+#tabs button:nth-child(6){--tc:#30d158;--tc2:#0a9f6a;--tg:rgba(48,209,88,.6)}
+#tabs button:nth-child(7){--tc:#64d2ff;--tc2:#0a84ff;--tg:rgba(100,210,255,.6)}
+/* Bảng trượt */
+#sheet{margin:0 8px 8px;border-radius:30px;padding:0 14px}
+.grab{background:rgba(255,255,255,.4)}
+.sheetHead b{font-weight:700;letter-spacing:-.02em}
+.link,.link:hover{color:#64d2ff}
+.group,.cells,.item,.prod,.tpl,.clip{background:var(--cell);border:1px solid rgba(255,255,255,.1);border-radius:20px}
+.group{padding:2px 14px}
+.f input[type=text],.f input[type=password],.f input[type=number],.f select,.f textarea{background:rgba(255,255,255,.14);border-radius:12px}
+.item.on,.prod.on,.tpl.on{background:rgba(10,132,255,.28);border-color:#64b5ff}
+h4{color:#c5b8ff;font-weight:600}
+.sw{background:rgba(255,255,255,.22)}.sw:checked{background:linear-gradient(135deg,#30d158,#0fbf8f)}
+input[type=range]{background:rgba(255,255,255,.22)}
+input[type=range]::-webkit-slider-thumb{box-shadow:0 2px 10px rgba(0,0,0,.4)}
+/* Nút trong bảng đổi màu luân phiên */
+.btns button{border-radius:16px;font-weight:600}
+.btns button:nth-child(5n+1){background:rgba(10,132,255,.4)}
+.btns button:nth-child(5n+2){background:rgba(191,90,242,.4)}
+.btns button:nth-child(5n+3){background:rgba(255,159,10,.4)}
+.btns button:nth-child(5n+4){background:rgba(48,209,88,.38)}
+.btns button:nth-child(5n+5){background:rgba(255,55,95,.4)}
+.group .btns button.blue,.btns button.blue{background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
+.group .btns button.red,.btns button.red{background:linear-gradient(135deg,#ff375f,#ff6a00)}
+.scenes button{border-radius:99px}.scenes button.on{background:linear-gradient(135deg,#ff375f,#bf5af2)}
+.stickers button{border-radius:14px}
+.cell i,.dock i{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.25)}
+.dock i{border-radius:20px}
+/* Nút điều khiển bên cạnh nút LIVE */
+.side i{border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.35);color:#fff}
+#beautyBtn i{background:linear-gradient(145deg,#ff6482,#ff9f0a)}
+#pinBtn i{background:linear-gradient(145deg,#ff9f0a,#ffd60a);color:#3a2300}
+#matchBtn i{background:linear-gradient(145deg,#30d158,#0a9f6a)}
+#recBtn i{background:linear-gradient(145deg,#64d2ff,#0a84ff);color:#fff}
+#recBtn.on i{background:linear-gradient(145deg,#ff453a,#ff2d92)}
+.go{background:linear-gradient(135deg,#ff375f,#bf5af2 55%,#5e5ce6);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 28px rgba(191,90,242,.5),inset 0 1px 0 rgba(255,255,255,.4);border-radius:99px}
+.go:hover{background:linear-gradient(135deg,#ff375f,#bf5af2 55%,#5e5ce6)}
+.go.on,.go.on:hover{background:linear-gradient(135deg,#ff453a,#c40d2f);box-shadow:0 8px 28px rgba(255,69,58,.55)}
+#inline{border-radius:24px;background:rgba(48,50,70,.6)}
+#liveBar{border-radius:26px}
+#liveBar button{border-radius:99px;background:rgba(255,255,255,.16)}
+#liveBar button.on{background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
+#toast{border-radius:99px;background:rgba(40,42,60,.72)}
+/* Replay */
+.replayHero{display:grid;gap:9px;margin:4px 0 8px}
+.replayHero button{padding:16px;font-size:17px;font-weight:800;border-radius:22px;text-align:center}
+.replayHero .rpPlay{background:linear-gradient(135deg,#0a84ff,#bf5af2);box-shadow:0 8px 24px rgba(10,132,255,.45)}
+.replayHero .rpMark{background:linear-gradient(135deg,#ff9f0a,#ff375f);box-shadow:0 8px 24px rgba(255,100,40,.4)}
+.replayHero .rpStop{background:rgba(255,255,255,.14);padding:11px;font-size:14px;font-weight:600}
+.clip{display:flex;align-items:center;gap:8px;padding:7px;margin-bottom:7px}
+.clip img{width:74px;height:42px;object-fit:cover;border-radius:12px;flex:none;background:#000}
+.clip .cl{flex:1;min-width:0;display:flex;flex-direction:column}
+.clip .cl b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+.clip .cl span{font-size:12px;color:var(--dim)}
+.scoreTpls{margin:6px 0 10px}
+.scoreTpls .tpl{padding:0;border-radius:18px;overflow:hidden}
+.scoreTpls .tpl canvas{border-radius:0}
+.scoreTpls .tpl span{text-align:center;padding:6px 4px;font-size:12px}
+@media(orientation:landscape){
+ #sheet{margin:8px 0 8px 8px;border-radius:28px}
+ #tabs{margin:8px 8px 8px 6px;border-radius:28px;width:64px}
+ #tabs button i{width:44px}
+}
+@media(max-width:400px){#tabs button{font-size:9.5px}#tabs button i{width:34px}}
 </style>
 </head>
 <body>
@@ -370,7 +457,7 @@ async function addScreen() {
   } catch (_) { toast('Chưa chia sẻ được màn hình'); }
 }
 function releaseMedia() {
-  const used = new Set(scenes.flatMap(s => s.layers.flatMap(l => [l.media, l.img])));
+  const used = new Set(scenes.flatMap(s => s.layers.flatMap(l => [l.media, l.img, l.logoA, l.logoB])));
   for (const [id, m] of media) if (!used.has(id)) {
     m.stream?.getTracks().forEach(t => t.stop()); if (m.kind === 'video') m.el.pause();
     m.gain?.disconnect(); if (m.url) URL.revokeObjectURL(m.url); media.delete(id);
@@ -591,19 +678,7 @@ const DRAW = {
     c.restore();
   },
   sticker(c, l, w) { txt(c, l.emoji, 0, w*.04, w*.82, '#fff', 'center'); },
-  score(c, l) {
-    const solid = l.style === 'solid', light = l.style === 'light';
-    const panel = light ? 'rgba(255,255,255,.95)' : solid ? '#0b0d16' : 'rgba(16,18,30,.72)';
-    rr(c, -320, -67, 640, 134, panel, solid ? 8 : 28);
-    txt(c, l.league, 0, -46, 19, light ? '#4a4d5c' : '#ffd60a', 'center', 600);
-    for (const [k, bx] of [['A', -308], ['B', 68]]) {
-      rr(c, bx, -26, 240, 62, grad(c, bx, 0, bx+240, 0, l['col'+k], rgba(l['col'+k], .65)), solid ? 6 : 18);
-      c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 6; txt(c, l['name'+k], bx+120, 7, 28, '#fff', 'center', 215); c.shadowBlur = 0;
-    }
-    rr(c, -62, -26, 124, 62, light ? '#11131c' : '#fff', solid ? 6 : 18);
-    txt(c, `${match.a} - ${match.b}`, 0, 8, 38, light ? '#fff' : '#11131c', 'center', 112);
-    rr(c, -48, 39, 96, 25, '#ff375f', 12); txt(c, mmss(elapsed()), 0, 53, 18, '#fff', 'center');
-  },
+  score(c, l) { (SCORE[l.style] || SCORE.glass)(c, l); },
   product(c, l) {
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 24; rr(c, -240, -88, 480, 176, 'rgba(255,255,255,.96)', 28); c.shadowBlur = 0;
     rr(c, -228, -76, 152, 152, '#f0f1f5', 20);
@@ -672,6 +747,7 @@ function frame() {
     txt(x, 'VÀOOOO! ⚽', 0, -24, 82, '#ffd60a', 'center', 640); txt(x, goalName, 0, 56, 40, '#fff', 'center', 640); x.restore();
     x.save(); x.translate(W/2, H/2); DRAW.effect(x, {kind:'confetti', amount:60}, W, H, now); x.restore();
   }
+  replayCapture(now); replayDraw(now);
   drawShow(x, now);
   drawHandles();
   drawEditing();
@@ -784,7 +860,7 @@ const STICKERS = ['⚽','🏆','🔥','❤️','⭐','🎉','🎁','💥','👍'
 function schema(l) {
   switch (l.type) {
     case 'text': return [['text','Nội dung','area'],['mode','Kiểu chữ','select',[['static','Đứng yên'],['marquee','Chạy ngang'],['credits','Cuộn lên'],['type','Gõ từng chữ']]],['size','Cỡ chữ','range',16,140],['speed','Tốc độ chạy','range',20,400],['color','Màu chữ','color'],['bg','Màu nền','color'],['bgA','Độ đậm nền','range',0,100],['bold','Chữ đậm','switch']];
-    case 'score': return [['league','Tên giải','text'],['nameA','Đội nhà','text'],['colA','Màu đội nhà','color'],['nameB','Đội khách','text'],['colB','Màu đội khách','color'],['style','Kiểu bảng','select',[['glass','Kính mờ'],['light','Sáng'],['solid','Đậm']]]];
+    case 'score': return [['league','Tên giải','text'],['nameA','Đội nhà','text'],['colA','Màu đội nhà','color'],['nameB','Đội khách','text'],['colB','Màu đội khách','color'],['style','Kiểu bảng','select',SCORE_STYLES]];
     case 'product': return [['title','Tên hàng','text'],['price','Giá bán','text'],['old','Giá cũ','text'],['code','Mã chốt','text'],['phone','Điện thoại','text'],['accent','Màu nhấn','color']];
     case 'countdown': return [['label','Tiêu đề','text'],['minutes','Số phút','number'],['accent','Màu nhấn','color']];
     case 'badge': return [['label','Chữ','text'],['accent','Màu','color']];
@@ -827,7 +903,7 @@ const PANELS = {
     const out = [], F = (list, after) => list.map(f => field(l, f, after));
     const full = l.type === 'bg' || l.type === 'effect';
     out.push(title(TITLES[l.type]), group(...F([['name','Tên layer','text'],['visible','Hiển thị','switch'], ...(full ? [] : [['locked','Khoá vị trí','switch']])], k => { if (k === 'visible') setVisible(l, l.visible); })));
-    if (l.type === 'score') out.push(...matchControls());
+    if (l.type === 'score') out.push(title('Kiểu bảng tỉ số'), scoreGallery(l), group(h('div', {className:'btns'}, btn('🖼 Logo đội nhà', () => pickTeamLogo(l, 'A')), btn('🖼 Logo đội khách', () => pickTeamLogo(l, 'B')))), ...matchControls());
     const own = schema(l);
     if (own.length) out.push(title('Nội dung'), group(...F(own, k => { if (k === 'minutes') l.end = 0; })));
     if (l.type === 'sticker') out.push(h('div', {className:'stickers'}, ...STICKERS.map(s => btn(s, () => { l.emoji = s; refresh(); }))));
@@ -874,7 +950,7 @@ function renderLiveBar() {
   if (layers().some(l => l.type === 'score')) for (const [k, t] of [['a','⚽ Nhà +1'],['b','⚽ Khách +1']]) kids.push(btn(t, () => { match[k]++; goalName = layers().find(l => l.type === 'score')?.['name' + k.toUpperCase()] || ''; goalAt = performance.now(); }));
   for (const l of [...layers()].reverse()) kids.push(btn(`${l.type === 'sticker' ? l.emoji : ICONS[l.type]} ${l.name.slice(0, 14)}`, () => { setVisible(l, !l.visible); refresh(); }, l.visible ? 'on' : ''));
   for (const p of products) { const on = pinned()?.pin === p.id; kids.push(btn(`📌 ${p.code}`, () => on ? unpin() : pinProduct(p), on ? 'on' : '')); }
-  kids.push(btn('▶ Intro', () => playShow('intro')), btn('▶ Outro', () => playShow('outro')), btn('Dừng', stopShow));
+  kids.push(btn('⟲ Replay', replayLast, 'on'), btn('★ Đánh dấu', () => saveClip(+replay.len, '')), ...replay.clips.slice(0, 4).map(c => btn('▶ ' + c.name.slice(0, 14), () => replayStart(c.frames, +replay.speed, c.name))), btn('▶ Intro', () => playShow('intro')), btn('▶ Outro', () => playShow('outro')), btn('Dừng', stopShow));
   kids.push(btn('＋ Ảnh', () => pickFile('image/*', true, addImages)), btn('＋ Video', () => pickFile('video/*', true, addVideos)), btn(music.el.paused ? '🎵 Phát nhạc' : '🎵 Dừng nhạc', () => { if (music.i < 0) { if (!music.list.length) return toast('Chưa thêm nhạc'); return playTrack(0); } if (music.el.paused) music.el.play().then(refresh); else { music.el.pause(); refresh(); } }));
   bar.replaceChildren(...kids);
 }
@@ -1211,7 +1287,234 @@ Object.assign(PANELS, {
   }
 });
 
-const TABS = [[null,'live','Live'],['add','add','Thêm'],['layers','layers','Layer'],['shop','bag','Sản phẩm'],['studio','film','Intro · Mẫu'],['more','more','Khác']];
+/* ===== Bảng tỉ số nhiều kiểu ===== */
+const SCORE_STYLES = [['glass','Kính mờ'],['pro','Ngoại hạng'],['neon','Neon'],['ucl','Cúp châu Âu'],['pill','Viên thuốc'],['stripe','Sọc truyền hình'],['vs','Poster VS'],['tiktok','Màu TikTok'],['minimal','Tối giản'],['light','Sáng'],['solid','Đậm']];
+const code3 = n => (n || '').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase() || '—';
+function crest(c, l, k, cx, cy, r) {
+  const col = l['col' + k], im = media.get(l['logo' + k])?.el;
+  c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip();
+  if (im) { c.fillStyle = '#fff'; c.fillRect(cx - r, cy - r, r*2, r*2); cover(c, im, im.naturalWidth || im.videoWidth, im.naturalHeight || im.videoHeight, cx - r, cy - r, r*2, r*2, false); }
+  else { c.fillStyle = grad(c, cx - r, cy - r, cx + r, cy + r, col, rgba(col, .6)); c.fillRect(cx - r, cy - r, r*2, r*2); }
+  c.restore();
+  c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke();
+  if (!im) txt(c, code3(l['name' + k]).slice(0, 1), cx, cy + 2, r*1.1, '#fff', 'center', r*1.5, 900);
+}
+const shadowed = (c, f) => { c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 8; f(); c.restore(); };
+const SCORE = {
+  glass(c, l) { scoreClassic(c, l, 'glass'); },
+  light(c, l) { scoreClassic(c, l, 'light'); },
+  solid(c, l) { scoreClassic(c, l, 'solid'); },
+  pro(c, l) {
+    c.save(); c.shadowColor = 'rgba(56,0,60,.6)'; c.shadowBlur = 24; rr(c, -320, -34, 640, 68, grad(c, -320, 0, 320, 0, '#38003c', '#5a0a73'), 34); c.restore();
+    rr(c, -312, -22, 9, 44, l.colA, 5); rr(c, 303, -22, 9, 44, l.colB, 5);
+    txt(c, l.nameA, -84, 2, 27, '#fff', 'right', 190, 800); txt(c, l.nameB, 84, 2, 27, '#fff', 'left', 190, 800);
+    rr(c, -72, -26, 144, 52, '#00ff85', 26); txt(c, `${match.a} - ${match.b}`, 0, 3, 36, '#38003c', 'center', 130, 900);
+    rr(c, -46, 38, 92, 24, '#fff', 12); txt(c, mmss(elapsed()), 0, 51, 17, '#38003c', 'center', 80, 800);
+    txt(c, l.league, 0, -50, 17, '#00ff85', 'center', 420, 800);
+  },
+  neon(c, l) {
+    rr(c, -320, -50, 640, 100, 'rgba(6,6,24,.66)', 34);
+    for (const [k, a, b] of [['A', -320, 0], ['B', 0, 320]]) {
+      c.save(); c.beginPath(); c.rect(a, -80, 320, 160); c.clip();
+      c.strokeStyle = l['col' + k]; c.lineWidth = 4; c.shadowColor = l['col' + k]; c.shadowBlur = 22; c.beginPath(); c.roundRect(-318, -48, 636, 96, 32); c.stroke(); c.restore();
+    }
+    txt(c, l.nameA, -190, -4, 30, '#fff', 'center', 220, 800); txt(c, l.nameB, 190, -4, 30, '#fff', 'center', 220, 800);
+    c.save(); c.shadowColor = '#fff'; c.shadowBlur = 18; txt(c, `${match.a} - ${match.b}`, 0, -10, 50, '#fff', 'center', 160, 900); c.restore();
+    txt(c, `${mmss(elapsed())}  •  ${l.league}`, 0, 33, 16, '#9ee6ff', 'center', 330, 700);
+  },
+  ucl(c, l) {
+    c.save(); c.shadowColor = 'rgba(10,132,255,.5)'; c.shadowBlur = 24; rr(c, -320, -50, 640, 100, grad(c, 0, -50, 0, 50, '#12388f', '#050d34'), 22); c.restore();
+    c.strokeStyle = 'rgba(210,225,255,.7)'; c.lineWidth = 2; c.beginPath(); c.roundRect(-318, -48, 636, 96, 21); c.stroke();
+    rr(c, -300, 28, 150, 5, l.colA, 3); rr(c, 150, 28, 150, 5, l.colB, 3);
+    txt(c, l.nameA, -150, -10, 30, '#fff', 'center', 210, 800); txt(c, l.nameB, 150, -10, 30, '#fff', 'center', 210, 800);
+    rr(c, -62, -40, 124, 56, 'rgba(255,255,255,.96)', 18); txt(c, `${match.a} - ${match.b}`, 0, -11, 38, '#0a1850', 'center', 112, 900);
+    txt(c, `${mmss(elapsed())}  ✦  ${l.league}`, 0, 35, 15, '#bcd0ff', 'center', 330, 700);
+    txt(c, '✦', -290, -32, 16, '#fff', 'center'); txt(c, '✦', 290, -32, 16, '#fff', 'center');
+  },
+  pill(c, l) {
+    c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 20; rr(c, -230, -36, 460, 72, 'rgba(18,20,34,.82)', 36); c.restore();
+    crest(c, l, 'A', -192, 0, 27); crest(c, l, 'B', 192, 0, 27);
+    txt(c, l.nameA, -116, 0, 23, '#fff', 'center', 76, 900); txt(c, l.nameB, 116, 0, 23, '#fff', 'center', 76, 900);
+    rr(c, -78, -26, 156, 52, 'rgba(255,255,255,.14)', 26); txt(c, `${match.a} : ${match.b}`, 0, 2, 40, '#fff', 'center', 140, 900);
+    rr(c, -34, 28, 68, 22, '#ff375f', 11); txt(c, mmss(elapsed()), 0, 39, 15, '#fff', 'center', 60, 800);
+  },
+  stripe(c, l) {
+    c.save(); c.transform(1, 0, -.22, 1, 0, 0); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16;
+    rr(c, -318, -34, 300, 68, grad(c, -318, 0, -18, 0, l.colA, rgba(l.colA, .7)), 8);
+    rr(c, 18, -34, 300, 68, grad(c, 18, 0, 318, 0, rgba(l.colB, .7), l.colB), 8);
+    rr(c, -20, -40, 40, 80, '#fff', 6);
+    c.restore();
+    c.save(); c.transform(1, 0, -.22, 1, 0, 0); rr(c, -92, -40, 184, 80, '#0d0e18', 10); c.restore();
+    txt(c, l.nameA, -190, 2, 30, '#fff', 'center', 200, 900); txt(c, l.nameB, 190, 2, 30, '#fff', 'center', 200, 900);
+    txt(c, `${match.a} - ${match.b}`, 0, -2, 46, '#fff', 'center', 160, 900);
+    rr(c, -36, 38, 72, 22, '#ffd60a', 11); txt(c, mmss(elapsed()), 0, 49, 15, '#111', 'center', 64, 900);
+    txt(c, l.league, 0, -52, 16, '#ffd60a', 'center', 400, 800);
+  },
+  vs(c, l) {
+    c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 26; rr(c, -320, -62, 640, 124, grad(c, -320, 0, 320, 0, rgba(l.colA, .88), 'rgba(18,16,36,.9)'), 42); c.restore();
+    c.save(); c.beginPath(); c.roundRect(-320, -62, 640, 124, 42); c.clip(); c.fillStyle = grad(c, 0, 0, 320, 0, 'rgba(18,16,36,0)', rgba(l.colB, .88)); c.fillRect(0, -62, 320, 124); c.restore();
+    crest(c, l, 'A', -246, -2, 40); crest(c, l, 'B', 246, -2, 40);
+    txt(c, l.nameA, -150, -22, 24, '#fff', 'center', 120, 800); txt(c, l.nameB, 150, -22, 24, '#fff', 'center', 120, 800);
+    shadowed(c, () => txt(c, `${match.a} - ${match.b}`, 0, -6, 76, '#fff', 'center', 190, 900));
+    rr(c, -44, 30, 88, 26, 'rgba(0,0,0,.45)', 13); txt(c, mmss(elapsed()), 0, 43, 18, '#fff', 'center', 80, 800);
+    txt(c, l.league, 0, -52, 14, '#ffffffcc', 'center', 360, 700);
+  },
+  tiktok(c, l) {
+    c.save(); c.shadowColor = rgba(l.colB, .55); c.shadowBlur = 28; rr(c, -320, -50, 640, 100, grad(c, -320, 0, 320, 0, l.colA, '#bf5af2'), 50); c.restore();
+    c.save(); c.beginPath(); c.roundRect(-320, -50, 640, 100, 50); c.clip(); c.fillStyle = grad(c, 0, 0, 320, 0, 'rgba(191,90,242,0)', l.colB); c.fillRect(0, -50, 320, 100); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.roundRect(-319, -49, 638, 98, 49); c.stroke();
+    txt(c, l.nameA, -190, -4, 30, '#fff', 'center', 200, 900); txt(c, l.nameB, 190, -4, 30, '#fff', 'center', 200, 900);
+    rr(c, -66, -34, 132, 68, 'rgba(255,255,255,.95)', 34); txt(c, `${match.a} - ${match.b}`, 0, 1, 40, '#1a1030', 'center', 120, 900);
+    txt(c, `● ${mmss(elapsed())}`, -190, 30, 17, '#ffffffdd', 'center', 120, 700); txt(c, l.league, 190, 30, 15, '#ffffffdd', 'center', 200, 700);
+  },
+  minimal(c, l) {
+    shadowed(c, () => {
+      txt(c, l.nameA, -90, -6, 38, '#fff', 'right', 220, 900); txt(c, l.nameB, 90, -6, 38, '#fff', 'left', 220, 900);
+      txt(c, `${match.a} - ${match.b}`, 0, -6, 62, '#fff', 'center', 150, 900);
+      txt(c, `${mmss(elapsed())}  •  ${l.league}`, 0, 46, 20, '#ffffffcc', 'center', 500, 700);
+    });
+    rr(c, -300, 22, 150, 5, l.colA, 3); rr(c, 150, 22, 150, 5, l.colB, 3);
+  }
+};
+function scoreClassic(c, l, mode) {
+  const solid = mode === 'solid', light = mode === 'light';
+  const panel = light ? 'rgba(255,255,255,.95)' : solid ? '#0b0d16' : 'rgba(16,18,30,.72)';
+  rr(c, -320, -67, 640, 134, panel, solid ? 8 : 28);
+  txt(c, l.league, 0, -46, 19, light ? '#4a4d5c' : '#ffd60a', 'center', 600);
+  for (const [k, bx] of [['A', -308], ['B', 68]]) {
+    rr(c, bx, -26, 240, 62, grad(c, bx, 0, bx+240, 0, l['col'+k], rgba(l['col'+k], .65)), solid ? 6 : 18);
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 6; txt(c, l['name'+k], bx+120, 7, 28, '#fff', 'center', 215); c.shadowBlur = 0;
+  }
+  rr(c, -62, -26, 124, 62, light ? '#11131c' : '#fff', solid ? 6 : 18);
+  txt(c, `${match.a} - ${match.b}`, 0, 8, 38, light ? '#fff' : '#11131c', 'center', 112);
+  rr(c, -48, 39, 96, 25, '#ff375f', 12); txt(c, mmss(elapsed()), 0, 53, 18, '#fff', 'center');
+}
+// Xem trước kiểu bảng tỉ số trong danh sách chọn
+function scoreThumb(style, l) {
+  const cv = document.createElement('canvas'); cv.width = 320; cv.height = 76;
+  const c = cv.getContext('2d'); c.fillStyle = '#243049'; c.fillRect(0, 0, 320, 76);
+  c.fillStyle = grad(c, 0, 0, 320, 76, '#1c6b4a', '#243b7a'); c.fillRect(0, 0, 320, 76);
+  c.translate(160, 38); c.scale(.46, .46);
+  (SCORE[style] || SCORE.glass)(c, {...l, style});
+  return cv;
+}
+function scoreGallery(l) {
+  return h('div', {className:'tpls scoreTpls'}, ...SCORE_STYLES.map(([id, name]) => {
+    const b = h('button', {className:'tpl' + (l.style === id ? ' on' : ''), onclick:() => { l.style = id; refresh(); }}, scoreThumb(id, l), h('span', {textContent:name}));
+    return b;
+  }));
+}
+
+/* ===== Phát lại pha bóng hay (Replay) ===== */
+ICO.replay = '<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.500h4.500"/><path d="m10.200 9.300 4.800 2.700-4.800 2.700z" fill="currentColor"/>';
+ICO.star2 = '<path d="m12 3.500 2.500 5.400 5.900.7-4.400 4 1.200 5.900-5.200-3-5.200 3 1.200-5.900-4.400-4 5.900-.7z" fill="currentColor"/>';
+const replay = {keep:30, len:10, speed:.5, auto:true, clips:[], buf:[], last:0, play:null, goalSum:-1, timer:0, n:0};
+let rc = null, rx = null;
+function replayCapture(now) {
+  const sum = match.a + match.b;
+  if (replay.goalSum >= 0 && sum > replay.goalSum && replay.auto) { clearTimeout(replay.timer); replay.timer = setTimeout(() => { const c = saveClip(+replay.len + 5, '⚽ Bàn thắng ' + mmss(elapsed()), true); if (c) replayStart(c.frames, +replay.speed, c.name); }, 4600); }
+  replay.goalSum = sum;
+  if (replay.play || document.hidden || now - replay.last < 80) return;
+  const src = scenes[cur].layers.filter(l => MEDIA.includes(l.type) || l.type === 'bg');
+  if (!src.some(l => MEDIA.includes(l.type) && l.visible)) return;
+  replay.last = now;
+  const w = W >> 1, h2 = H >> 1;
+  if (!rc || rc.width !== w || rc.height !== h2) { rc = document.createElement('canvas'); rc.width = w; rc.height = h2; rx = rc.getContext('2d'); replay.buf = []; }
+  rx.setTransform(1, 0, 0, 1, 0, 0); rx.fillStyle = '#000'; rx.fillRect(0, 0, w, h2); rx.setTransform(.5, 0, 0, .5, 0, 0);
+  for (const l of src) drawLayer(rx, l, now);
+  rx.setTransform(1, 0, 0, 1, 0, 0);
+  rc.toBlob(b => {
+    if (!b) return;
+    replay.buf.push({t:now, b});
+    const cut = now - replay.keep * 1000; while (replay.buf.length && replay.buf[0].t < cut) replay.buf.shift();
+  }, 'image/jpeg', .72);
+}
+function lastFrames(sec) { const cut = performance.now() - sec * 1000; return replay.buf.filter(f => f.t >= cut); }
+function saveClip(sec, name, quiet) {
+  const frames = lastFrames(sec);
+  if (frames.length < 6) { if (!quiet) toast('Chưa đủ hình, đợi vài giây rồi thử lại'); return null; }
+  const clip = {id:++replay.n, name:name || 'Pha hay ' + (replay.n), frames, thumb:URL.createObjectURL(frames[frames.length >> 1].b), dur:(frames.at(-1).t - frames[0].t) / 1000};
+  replay.clips.unshift(clip);
+  while (replay.clips.length > 12) URL.revokeObjectURL(replay.clips.pop().thumb);
+  if (!quiet) toast('★ Đã đánh dấu ' + clip.name);
+  if (tab === 'replay') refresh(); renderLiveBar();
+  return clip;
+}
+function replayLast() { const f = lastFrames(+replay.len); if (f.length < 6) return toast('Chưa đủ hình để phát lại, đợi vài giây'); replayStart(f, +replay.speed, 'Phát lại'); }
+function replayStart(frames, speed, name) {
+  replayStop();
+  replay.play = {frames, speed, name, t0:performance.now(), cache:new Map(), i:0, shown:null};
+  if (!document.body.classList.contains('live')) toast('Đang phát lại trên màn hình live');
+}
+function replayStop() {
+  const p = replay.play; replay.play = null;
+  if (p) for (const b of p.cache.values()) b?.close?.();
+}
+function replayBmp(p, i) {
+  if (i < 0 || i >= p.frames.length) return null;
+  if (!p.cache.has(i)) { p.cache.set(i, null); createImageBitmap(p.frames[i].b).then(b => { if (replay.play === p && p.cache.has(i)) p.cache.set(i, b); else b.close(); }).catch(() => {}); }
+  const b = p.cache.get(i); return b && b.width ? b : null;
+}
+function replayDraw(now) {
+  const p = replay.play; if (!p) return;
+  const f = p.frames, dur = f.at(-1).t - f[0].t, real = now - p.t0, pos = real * p.speed, total = dur / p.speed;
+  if (real > total + 500) return replayStop();
+  const at = Math.min(pos, dur);
+  while (p.i < f.length - 2 && f[p.i + 1].t - f[0].t <= at) p.i++;
+  for (let k = 0; k < 3; k++) replayBmp(p, p.i + k);
+  for (const [k, b] of p.cache) if (k < p.i - 1) { b?.close?.(); p.cache.delete(k); }
+  const a = replayBmp(p, p.i) || p.shown;
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  if (a && a.width) {
+    x.drawImage(a, 0, 0, W, H); p.shown = a;
+    const nx = replayBmp(p, p.i + 1);
+    if (nx && p.speed < 1) { const span = Math.max(1, f[p.i + 1].t - f[p.i].t); x.globalAlpha = clamp((at - (f[p.i].t - f[0].t)) / span, 0, 1); x.drawImage(nx, 0, 0, W, H); x.globalAlpha = 1; }
+  }
+  for (const l of layers()) if (!(MEDIA.includes(l.type) || l.type === 'bg' || l.type === 'effect')) drawLayer(x, l, now);
+  // Viền, nhãn REPLAY, thanh tiến trình, vệt chuyển cảnh
+  const s = Math.min(W, H) / 720;
+  x.save(); x.strokeStyle = 'rgba(255,214,10,.85)'; x.lineWidth = 6 * s; x.strokeRect(3 * s, 3 * s, W - 6 * s, H - 6 * s); x.restore();
+  const bx = 26 * s, by = 70 * s;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 14 * s;
+  rr(x, bx, by, 176 * s, 48 * s, grad(x, bx, 0, bx + 176 * s, 0, '#ff375f', '#bf5af2'), 24 * s); x.restore();
+  x.fillStyle = '#fff'; x.globalAlpha = .55 + .45 * Math.abs(Math.sin(now / 260)); x.beginPath(); x.arc(bx + 26 * s, by + 24 * s, 7 * s, 0, 7); x.fill(); x.globalAlpha = 1;
+  txt(x, 'REPLAY', bx + 106 * s, by + 25 * s, 26 * s, '#fff', 'center', 120 * s, 900);
+  rr(x, bx + 188 * s, by + 4 * s, 76 * s, 40 * s, 'rgba(0,0,0,.55)', 20 * s); txt(x, p.speed + '×', bx + 226 * s, by + 25 * s, 22 * s, '#ffd60a', 'center', 64 * s, 900);
+  rr(x, 0, H - 10 * s, W, 10 * s, 'rgba(0,0,0,.45)', 0); rr(x, 0, H - 10 * s, W * clamp(real / total, 0, 1), 10 * s, '#ffd60a', 0);
+  for (const e of [real / 480, (total - real) / 480 + 1]) if (e >= 0 && e <= 1) {
+    const q = e, cx = -W * .3 + (W * 1.6) * q;
+    x.save(); x.translate(cx, H / 2); x.transform(1, 0, -.35, 1, 0, 0);
+    x.fillStyle = grad(x, -W * .12, 0, W * .12, 0, 'rgba(255,55,95,.0)', 'rgba(10,132,255,.85)'); x.fillRect(-W * .14, -H, W * .28, H * 2);
+    x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(W * .12, -H, 14 * s, H * 2); x.restore();
+  }
+}
+async function pickTeamLogo(l, k) {
+  pickFile('image/*', false, async ([file]) => {
+    if (!file) return;
+    try { const {el, url} = await loadImage(file), id = uid++; media.set(id, {kind:'image', el, url}); l['logo' + k] = id; releaseMedia(); toast('Đã đổi logo'); refresh(); } catch (e) { toast(e.message); }
+  });
+}
+function clipRow(c) {
+  const img = h('img', {src:c.thumb, alt:''});
+  return h('div', {className:'clip'}, img, h('div', {className:'cl'}, h('b', {textContent:c.name}), h('span', {textContent:c.dur.toFixed(1) + ' giây'})),
+    btn('▶', () => replayStart(c.frames, 1, c.name), 'mini'), btn('🐢', () => replayStart(c.frames, .5, c.name), 'mini'),
+    btn('🗑', () => { URL.revokeObjectURL(c.thumb); replay.clips = replay.clips.filter(o => o !== c); refresh(); }, 'mini'));
+}
+PANELS.replay = () => [
+  h('div', {className:'replayHero'},
+    btn('⟲  Phát lại ' + replay.len + ' giây vừa rồi', replayLast, 'rpPlay'),
+    btn('★  Đánh dấu pha hay', () => saveClip(+replay.len, ''), 'rpMark'),
+    btn('■  Dừng phát lại', replayStop, 'rpStop')),
+  title('Tuỳ chọn'), group(
+    field(replay, ['len', 'Độ dài', 'select', [[5, '5 giây'], [8, '8 giây'], [10, '10 giây'], [15, '15 giây'], [20, '20 giây'], [30, '30 giây']]], refresh),
+    field(replay, ['speed', 'Tốc độ', 'select', [[.25, '0.25× siêu chậm'], [.5, '0.5× chậm'], [1, '1× thường']]]),
+    field(replay, ['auto', 'Tự phát lại khi có bàn thắng', 'switch'])),
+  title('Pha bóng đã đánh dấu'),
+  ...(replay.clips.length ? replay.clips.map(clipRow) : [h('p', {className:'hint', textContent:'Chưa có pha nào. Bấm “Đánh dấu pha hay” ngay sau khi có pha đẹp, hoặc bật tự động khi có bàn thắng.'})]),
+  h('p', {className:'hint', textContent:'App luôn ghi sẵn 30 giây gần nhất của camera, video hoặc màn hình (không gồm chữ và bảng tỉ số, bảng tỉ số vẫn hiện đè lên khi phát lại). Các pha đã đánh dấu mất khi tắt app.'})
+];
+
+const TABS = [[null,'live','Live'],['add','add','Thêm'],['layers','layers','Layer'],['shop','bag','Sản phẩm'],['studio','film','Mẫu'],['replay','replay','Replay'],['more','more','Khác']];
 const SUB = {edit:'Chỉnh sửa', beauty:'Làm đẹp', audio:'Âm thanh', connect:'Kết nối'};
 $('tabs').append(...TABS.map(([t, name, label]) => h('button', {onclick:() => openTab(t === tab ? null : t)}, icon(name), h('span', {textContent:label}))));
 function openTab(t) { closeInline(); tab = t; refresh(); }
@@ -1331,9 +1634,9 @@ addEventListener('keydown', e => {
 
 /* ===== Kết nối và phát trực tiếp (RTMP / RTMPS) ===== */
 const PLATFORMS = [
-  {id:'youtube', name:'YouTube', icon:'▶', color:'#ff0033', server:'rtmps://a.rtmps.youtube.com/live2', page:'YouTube Studio → Tạo → Phát trực tiếp → sao chép Khoá luồng.'},
-  {id:'facebook', name:'Facebook', icon:'f', color:'#1877f2', server:'rtmps://live-api-s.facebook.com:443/rtmp/', page:'Facebook Live Producer → Phần mềm phát trực tiếp → sao chép Khoá luồng.'},
-  {id:'tiktok', name:'TikTok', icon:'♪', color:'#ee1d52', server:'', page:'TikTok LIVE Producer → sao chép URL máy chủ và Khoá luồng. Chỉ tài khoản được TikTok cấp quyền mới thấy.'},
+  {id:'youtube', name:'YouTube', icon:'▶', color:'#ff0033', server:'rtmps://a.rtmps.youtube.com/live2', login:'https://www.youtube.com/live_dashboard', page:'YouTube Studio → Tạo → Phát trực tiếp → sao chép Khoá luồng.'},
+  {id:'facebook', name:'Facebook', icon:'f', color:'#1877f2', server:'rtmps://live-api-s.facebook.com:443/rtmp/', login:'https://www.facebook.com/live/producer/', page:'Facebook Live Producer → Phần mềm phát trực tiếp → sao chép Khoá luồng.'},
+  {id:'tiktok', name:'TikTok', icon:'♪', color:'#ee1d52', server:'', login:'https://livecenter.tiktok.com/producer', page:'TikTok LIVE Producer → sao chép URL máy chủ và Khoá luồng. Chỉ tài khoản được TikTok cấp quyền mới thấy.'},
   {id:'custom', name:'Máy chủ khác', icon:'⚙', color:'#8e5cf6', server:'', page:'Nhập địa chỉ rtmp:// hoặc rtmps:// và khoá luồng.'}
 ];
 const CONN_KEY = 's-live-connect';
@@ -1357,6 +1660,30 @@ function renderConn() {
   $('goBtn').classList.toggle('on', live.on);
   $('goBtn').textContent = live.starting ? 'Đang mở…' : !live.on ? 'Bắt đầu LIVE' : Date.now() < live.stopAsk ? 'Bấm lần nữa để dừng' : 'Kết thúc LIVE';
 }
+// Nhận khoá từ trang đăng nhập chính thức hoặc từ bộ nhớ tạm
+function applyKey(id, server, key) {
+  const c = conn.p[id], p = PLATFORMS.find(o => o.id === id); if (!c) return false;
+  key = (key || '').trim(); server = (server || '').trim();
+  if (!key && !server) return false;
+  c.on = true; if (key) c.key = key;
+  if (server && (!p.server || id === 'custom')) c.server = server;
+  saveConn(); refresh(); return true;
+}
+window.slAccount = r => toast(applyKey(r.id, r.server, r.key) ? 'Đã lấy khoá ' + (PLATFORMS.find(o => o.id === r.id)?.name || '') + '. Kiểm tra lại rồi bấm Bắt đầu LIVE' : 'Chưa thấy khoá trên trang');
+function pasteKey(id) {
+  let t = ''; try { t = window.AndroidAccount ? AndroidAccount.clipboard() : ''; } catch (_) {}
+  t = (t || '').trim();
+  if (!t) return toast('Chưa chép gì. Hãy bấm “Sao chép” cạnh khoá luồng trên trang rồi quay lại đây');
+  const url = t.match(/rtmps?:\/\/[^\s"'<>]+/i)?.[0] || '', rest = t.replace(url, '').trim().split(/\s+/).pop() || '';
+  const key = url ? rest : t;
+  if (key.length > 200 || (key && /\s/.test(key))) return toast('Nội dung đã chép không giống khoá luồng');
+  if (!applyKey(id, url, key)) toast('Không đọc được khoá từ nội dung đã chép');
+  else toast('Đã dán khoá ' + PLATFORMS.find(o => o.id === id).name);
+}
+function openLogin(p) {
+  if (window.AndroidAccount) AndroidAccount.open(p.id, p.name, p.login);
+  else window.open(p.login, '_blank');
+}
 function connectPanel() {
   const out = [h('p', {className:'hint', textContent:ANDROID ? 'Bật nền tảng, dán khoá luồng, rồi bấm “Bắt đầu LIVE”. Khoá luồng là bí mật, đừng gửi cho người khác.' : 'Phát thẳng chỉ có trong bản APK. Trên máy tính, dùng cửa sổ phát cùng OBS.'})];
   if (!ANDROID) out.push(group(h('div', {className:'btns'}, btn('🖥 Mở cửa sổ phát', openOutput, 'blue'))));
@@ -1366,8 +1693,11 @@ function connectPanel() {
     const key = f(['key','Khoá luồng','password']); key.querySelector('input').placeholder = 'Dán khoá vào đây';
     const server = f(['server','Máy chủ','text']); server.querySelector('input').placeholder = 'rtmp://…';
     const st = stateText(p.id);
-    out.push(title(p.name), group(f(['on', 'Phát lên ' + p.name, 'switch']), server, key, h('div', {id:'st-' + p.id, className:'state ' + st.cls, textContent:st.text}), h('p', {className:'hint', textContent:p.page})));
+    const quick = p.login ? [h('div', {className:'btns'}, btn('🔐 Đăng nhập & lấy khoá', () => openLogin(p), 'blue'), btn('📋 Dán khoá đã chép', () => pasteKey(p.id)))] : [];
+    out.push(title(p.name), group(f(['on', 'Phát lên ' + p.name, 'switch']), ...quick, server, key, h('div', {id:'st-' + p.id, className:'state ' + st.cls, textContent:st.text}), h('p', {className:'hint', textContent:p.page})));
   }
+  if (window.AndroidAccount) out.push(title('Tài khoản'), group(h('div', {className:'btns'}, btn('Đăng xuất tất cả tài khoản', () => { AndroidAccount.logout(); toast('Đã xoá phiên đăng nhập trong app'); }, 'red'))),
+    h('p', {className:'hint', textContent:'Mật khẩu chỉ gõ trên trang chính thức của YouTube / Facebook / TikTok, app không nhận và không lưu mật khẩu. Các nền tảng không cho app ngoài phát live bằng mật khẩu, nên app đọc khoá luồng ngay trên trang sau khi bạn đăng nhập. Khoá Facebook có thể đổi mỗi lần tạo buổi live.'}));
   out.push(title('Chất lượng'), group(field(conn, ['kbps','Tốc độ gửi','select',[[1500,'1.5 Mbps (mạng yếu)'],[2500,'2.5 Mbps (khuyên dùng)'],[4000,'4 Mbps (mạng mạnh)']]], saveConn)),
     h('p', {className:'hint', textContent:'Phát nhiều nơi cùng lúc thì mạng tải lên phải gấp từng ấy lần.'}));
   return out;
