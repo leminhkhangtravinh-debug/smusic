@@ -26,7 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk S-Live-Studio.apk
-          gh release create "slive-v2.1-${{ github.run_number }}" S-Live-Studio.apk \
+          gh release create "slive-v2.2-${{ github.run_number }}" S-Live-Studio.apk \
             --target "${{ github.sha }}" --latest=false \
-            --title "S-Live Studio 2.1" \
+            --title "S-Live Studio 2.2" \
             --notes "Tải S-Live-Studio.apk rồi cài trên Android 10 trở lên (bản debug)."

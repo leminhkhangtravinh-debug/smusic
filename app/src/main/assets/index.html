@@ -104,29 +104,99 @@ body.open #controls{display:none}
 @media(orientation:landscape) and (max-height:520px){header{padding:4px 8px}#controls{padding:2px 8px}.go{padding:8px;font-size:15px}.side i{font-size:18px}.side{flex-direction:row;gap:4px}.round{width:32px;height:32px;font-size:15px}#tabs button i{font-size:15px}#tabs button{font-size:9.5px;padding:2px}}
 @media(max-width:380px){.side{min-width:48px}.go{font-size:15px}header .seg button{padding:6px 8px}}
 @media(max-width:480px){header{gap:5px;padding-left:8px;padding-right:8px}header .seg button{padding:5px 7px;font-size:12px}header .round{width:34px;height:34px;font-size:15px}header .badge{font-size:11px;padding:4px 7px;white-space:nowrap}#connBtn{gap:4px;padding:6px 8px}.dot{width:19px;height:19px;font-size:10px}}
+
+/* ===== Phong cách iOS ===== */
+:root{--blue:#0a84ff;--red:#ff453a;--green:#30d158;--cell:#2c2c2e;--sep:rgba(84,84,88,.6);--dim:#98989f}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,sans-serif;letter-spacing:-.01em}
+svg{width:1em;height:1em;display:block}
+button{border-radius:10px;background:var(--cell)}
+button:hover{background:#3a3a3c}
+button:active{transform:none;opacity:.55}
+.blue,.blue:hover{background:var(--blue)}.red,.red:hover{background:var(--red)}
+.link,.link:hover{background:none;color:var(--blue);padding:4px 6px;font-size:16px;font-weight:600}
+.round{display:grid;place-items:center;background:rgba(44,44,46,.8);font-size:20px}
+header .seg{border-radius:9px}.seg{background:rgba(118,118,128,.24);border-radius:9px;padding:2px}
+.seg button{border-radius:7px;background:none}.seg button:hover{background:none}.seg button.on,.seg button.on:hover{background:#636366}
+#panel>.seg{margin-bottom:12px}
+#controls{gap:6px}
+.side{background:none;min-width:54px}.side:hover{background:none}
+.side i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(58,58,60,.75)}
+.side span{font-size:10.5px}
+#recBtn i{color:var(--red)}#recBtn.on i{background:var(--red);color:#fff}
+.go{border-radius:15px;font-size:17px;padding:14px 8px;background:#fff;color:#000;min-width:0}
+.go.on,.go.on:hover{background:var(--red)}
+#tabs{background:rgba(22,22,23,.94);border-top:.5px solid var(--sep);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+#tabs button,#tabs button:hover,#tabs button.on{background:none;color:#8e8e93;gap:3px;font-size:10px;font-weight:500;min-width:0;border-radius:0}
+#tabs button i{font-size:25px;height:25px;display:grid;place-items:center}
+#tabs button.on,#tabs button.on:hover{color:var(--blue)}
+#tabs span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#sheet{background:#1c1c1e;border:0;border-radius:14px 14px 0 0;padding:0 16px;height:48dvh}
+.grab{width:36px;height:5px;border-radius:3px;background:#5a5a5f;margin:6px auto 2px;flex:none}
+.sheetHead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:2px 0 8px;font-size:17px;gap:6px}
+.sheetHead b{grid-column:2;grid-row:1}#backSheet{grid-column:1;grid-row:1;justify-self:start}#closeSheet{grid-column:3;grid-row:1;justify-self:end}
+#backSheet.none{visibility:hidden}
+.group{background:var(--cell);border-radius:12px;padding:2px 14px}
+.group .btns button{background:#48484a}.group .btns button.blue{background:var(--blue)}.group .btns button.red{background:var(--red)}
+.f{border-bottom:.5px solid var(--sep);min-height:46px}.f>span{font-size:15px;width:98px}
+.f input[type=text],.f input[type=password],.f input[type=number],.f select,.f textarea{background:#3a3a3c;border-radius:8px;font-size:15px}
+h4{text-transform:uppercase;font-weight:400;font-size:12.5px;color:var(--dim);margin:16px 14px 6px;letter-spacing:0}
+.hint{font-size:12.5px;margin:6px 14px 10px}
+.sw{width:51px;height:31px;background:#48484a}.sw::after{width:27px;height:27px}.sw:checked::after{left:22px}
+input[type=range]{height:4px;background:#545458}input[type=range]::-webkit-slider-thumb{width:26px;height:26px}
+.item{background:var(--cell);border-radius:12px;min-height:48px}.item.on{background:rgba(10,132,255,.25)}
+.dock{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.dock button,.dock button:hover{background:none}
+.dock i{width:56px;height:56px;border-radius:14px;font-size:30px;color:#fff}
+.cells{background:var(--cell);border-radius:12px;margin-bottom:18px;overflow:hidden}
+.cell{display:flex;align-items:center;gap:12px;width:100%;border-radius:0;padding:10px 14px;text-align:left;border-bottom:.5px solid var(--sep);font-size:16px}
+.cell:last-child{border:0}
+.cell i{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:20px;flex:none;color:#fff}
+.cell span{flex:1}.cell small{color:var(--dim);font-size:14px;white-space:nowrap}.cell b{color:#636366;font-size:22px;font-weight:400}
+.tpl{background:var(--cell);border:2px solid transparent}.tpl.on{border-color:var(--blue)}
+.tpl canvas{display:block;width:100%;height:auto}
+.prod{display:flex;align-items:center;gap:10px;background:var(--cell);border-radius:12px;padding:8px;margin-bottom:8px;cursor:pointer;border:1.5px solid transparent}
+.prod.on{border-color:var(--red)}
+.prod img,.prod>i{width:52px;height:52px;border-radius:9px;object-fit:cover;background:#48484a;display:grid;place-items:center;font-size:28px;flex:none}
+.prod>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.prod b,.prod span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.prod span{color:var(--dim);font-size:13px}
+.chip{border-radius:99px;font-weight:700;padding:7px 14px;font-size:13px;flex:none}
+#editChip{background:rgba(30,30,32,.85);border-radius:99px}
+#inline{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,380px);z-index:25;border-radius:14px;padding:8px 12px 12px;background:rgba(36,36,38,.96);box-shadow:0 14px 50px rgba(0,0,0,.6)}
+#inline .cap{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:13px;padding-bottom:4px}
+#inline input,#inline textarea{width:100%;font:inherit;font-size:17px;color:#fff;background:#48484a;border:0;border-radius:9px;padding:10px;user-select:text;resize:none}
+#inline .tools{display:flex;gap:7px;align-items:center;margin-top:8px}
+.swatch{width:28px;height:28px;border-radius:50%;padding:0;border:2px solid #fff6;flex:none}
+body.live #inline{top:62px!important}
+#liveBar button{border-radius:99px}
+@media(orientation:landscape){#sheet{height:100dvh;border-radius:14px 0 0 14px}}
+@media(orientation:landscape) and (max-height:520px){.side i{width:28px;height:28px;font-size:16px}.side span{display:none}.side{min-width:34px}#tabs button i{font-size:18px;height:18px}#tabs button{font-size:9px;gap:1px}.go{padding:7px;font-size:14px}}
+@media(max-width:400px){.side{min-width:46px;padding:2px}.go{font-size:15px}#controls{gap:3px;padding-left:6px;padding-right:6px}}
 </style>
 </head>
 <body>
 <header>
   <div class="seg" id="ratio"><button data-v="port">9:16</button><button data-v="land">16:9</button></div>
-  <button id="flipBtn" class="round" title="Đổi camera">🔄</button>
+  <button id="flipBtn" class="round" title="Đổi camera"></button>
   <span id="timer" class="badge" hidden></span>
   <div class="grow"></div>
   <button id="connBtn" class="pill glass"></button>
-  <button id="liveBtn" class="round" title="Ẩn menu">👁</button>
+  <button id="liveBtn" class="round" title="Ẩn menu"></button>
 </header>
 <section id="stageBox"><div id="stage"><canvas id="pg"></canvas><canvas id="ed"></canvas></div><button id="editChip" class="pill glass" hidden></button></section>
 <div id="controls">
-  <button id="beautyBtn" class="side"><i>🪄</i><span>Làm đẹp</span></button>
-  <button id="matchBtn" class="side" hidden><i>⚽</i><span>Tỉ số</span></button>
+  <button id="beautyBtn" class="side"><i></i><span>Làm đẹp</span></button>
+  <button id="pinBtn" class="side"><i></i><span>Ghim SP</span></button>
+  <button id="matchBtn" class="side" hidden><i></i><span>Tỉ số</span></button>
   <button id="goBtn" class="go">Bắt đầu LIVE</button>
-  <button id="recBtn" class="side"><i>⏺</i><span>Ghi hình</span></button>
+  <button id="recBtn" class="side"><i></i><span>Ghi hình</span></button>
 </div>
 <aside id="sheet" class="glass" hidden>
-  <div class="sheetHead"><b id="sheetTitle"></b><button id="closeSheet" class="mini">✕</button></div>
+  <div class="grab"></div>
+  <div class="sheetHead"><button id="backSheet" class="link">‹ Khác</button><b id="sheetTitle"></b><button id="closeSheet" class="link">Xong</button></div>
   <div id="panel"></div>
 </aside>
 <nav id="tabs"></nav>
+<div id="inline" class="glass" hidden></div>
 <div id="liveBar" class="glass"></div>
 <div id="toast" role="status"></div>
 <input type="file" id="filePick" hidden>
@@ -157,7 +227,7 @@ const MEDIA = ['camera','video','image','screen'];
 const BASE = {score:[640,134], product:[480,176], countdown:[420,84], badge:[210,64], lower:[600,124]};
 
 const DEF = {
-  camera: {w:1, fit:true, locked:true, beauty:true, smooth:55, white:25, rosy:18, bright:4, sharp:15, filter:'0', mirror:false, key:false, keyColor:'#00c040', sim:32, soft:10, ai:'off', radius:0},
+  camera: {w:1, fit:true, locked:true, noseSlim:0, noseSmall:0, beauty:true, smooth:55, white:25, rosy:18, bright:4, sharp:15, filter:'0', mirror:false, key:false, keyColor:'#00c040', sim:32, soft:10, ai:'off', radius:0},
   video: {w:.6, loop:true, vol:80, restart:true, key:false, keyColor:'#00c040', sim:32, soft:10, ai:'off', radius:24},
   image: {w:.35, radius:0, key:false, keyColor:'#00c040', sim:32, soft:10, ai:'off'},
   screen: {w:1, fit:true, vol:80, radius:0},
@@ -316,21 +386,36 @@ function initGL() {
   const p = gl.createProgram();
   gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
   gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 v; uniform sampler2D t, m; uniform vec2 px;
+uniform float noseOn; uniform vec2 size, noseC, noseAx, noseR, noseK;
+// kéo điểm lấy mẫu ra xa trục mũi để mũi hẹp lại, giảm dần về 0 ở mép vùng
+vec2 nose(vec2 uv){
+  vec2 p=uv*size-noseC, ay=vec2(-noseAx.y,noseAx.x);
+  float a=dot(p,noseAx), b=dot(p,ay), r=a*a/(noseR.x*noseR.x)+b*b/(noseR.y*noseR.y);
+  if(r>=1.) return uv;
+  float f=(1.-r)*(1.-r);
+  a*=1.+(noseK.x+noseK.y)*f; b*=1.+noseK.y*.6*f;
+  return (noseC+noseAx*a+ay*b)/size;
+}
 uniform float beauty, smooth_, white_, rosy_, bright_, sharp_, keyOn, sim, soft; uniform vec3 keyC; uniform int filt, bgMode;
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec2 cbcr(vec3 c){float y=luma(c);return vec2((c.b-y)*.564,(c.r-y)*.713);}
 void main(){
-  vec3 c=texture2D(t,v).rgb, o=c; float alpha=1.;
+  vec2 uv=noseOn>.5?nose(v):v;
+  vec3 c=texture2D(t,uv).rgb, o=c; float alpha=1.;
   if(beauty>.5){
     vec2 k=cbcr(c)+.5;
     float skin=smoothstep(.27,.32,k.x)*(1.-smoothstep(.49,.53,k.x))*smoothstep(.50,.54,k.y)*(1.-smoothstep(.67,.72,k.y));
     vec3 sum=c, near=vec3(0.); float tw=1.;
     for(int i=0;i<8;i++){
       float a=float(i)*.785398; vec2 d=vec2(cos(a),sin(a))*px;
-      near+=texture2D(t,v+d*1.5).rgb;
-      for(int r=1;r<=3;r++){vec3 s=texture2D(t,v+d*(float(r)*3.5)).rgb; float df=distance(s,c); float w=exp(-df*df*70.); sum+=s*w; tw+=w;}
+      near+=texture2D(t,uv+d*1.5).rgb;
+      for(int r=1;r<=3;r++){vec3 s=texture2D(t,uv+d*(float(r)*3.5)).rgb; float df=distance(s,c); float w=exp(-df*df*70.); sum+=s*w; tw+=w;}
     }
     o=mix(c,sum/tw,smooth_*skin);
     o+=(c-near/8.)*sharp_*1.2;
@@ -353,11 +438,11 @@ void main(){
     else if(keyC.b>keyC.r&&keyC.b>keyC.g) o.b=mix(o.b,min(o.b,max(o.r,o.g)),spill);
   }
   if(bgMode>0){
-    float person=smoothstep(.3,.7,texture2D(m,v).r);
+    float person=smoothstep(.3,.7,texture2D(m,uv).r);
     if(bgMode==1) alpha*=person;
     else{
       vec3 b=vec3(0.);
-      for(int i=0;i<12;i++){float a=float(i)*.5236; vec2 d=vec2(cos(a),sin(a))*px; b+=texture2D(t,v+d*8.).rgb+texture2D(t,v+d*17.).rgb;}
+      for(int i=0;i<12;i++){float a=float(i)*.5236; vec2 d=vec2(cos(a),sin(a))*px; b+=texture2D(t,uv+d*8.).rgb+texture2D(t,uv+d*17.).rgb;}
       o=mix(b/24.,o,person);
     }
   }
@@ -372,7 +457,7 @@ void main(){
     for (const k of ['TEXTURE_WRAP_S','TEXTURE_WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.CLAMP_TO_EDGE);
     for (const k of ['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.LINEAR); return t; };
   texV = tex(0); texM = tex(1);
-  for (const n of ['t','m','px','beauty','smooth_','white_','rosy_','bright_','sharp_','keyOn','sim','soft','keyC','filt','bgMode']) U[n] = gl.getUniformLocation(p, n);
+  for (const n of ['noseOn','size','noseC','noseAx','noseR','noseK','t','m','px','beauty','smooth_','white_','rosy_','bright_','sharp_','keyOn','sim','soft','keyC','filt','bgMode']) U[n] = gl.getUniformLocation(p, n);
   gl.uniform1i(U.t, 0); gl.uniform1i(U.m, 1);
 }
 /* Xoá nền tự động dùng MediaPipe, tải từ mạng khi bật lần đầu */
@@ -423,6 +508,7 @@ function process(l, m, iw, ih) {
   gl.uniform1f(U.keyOn, key ? 1 : 0);
   if (key) { gl.uniform3fv(U.keyC, hex(l.keyColor)); gl.uniform1f(U.sim, l.sim / 200); gl.uniform1f(U.soft, l.soft / 200); }
   gl.uniform1i(U.bgMode, mask ? (l.ai === 'blur' ? 2 : 1) : 0);
+  noseUniforms(l, m, w, h);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   return glc;
 }
@@ -561,7 +647,9 @@ function drawLayer(c, l, now) {
   if (l.anim === 'shake') dx += Math.sin(t*38)*W*.004;
   if (l.anim === 'blink') alpha *= .25 + .75*Math.abs(Math.sin(t*3));
   if (l.anim === 'scroll') dx = ((t*W*.12 + l.x*W) % (W + w)) - w/2;
-  c.save(); c.globalAlpha *= alpha; c.translate(dx, dy); c.rotate(rot); c.scale(scale, scale);
+  let [fx, fy, tilt] = flipScale(l.anim, t);
+  if (l.enter === 'flip' && p < 1) fx *= Math.max(.02, Math.abs(Math.cos((1-e)*Math.PI*1.5)));
+  c.save(); c.globalAlpha *= alpha; c.translate(dx, dy); c.rotate(rot + tilt); c.scale(scale*fx, scale*fy);
   if (BASE[l.type]) c.scale(w/BASE[l.type][0], w/BASE[l.type][0]);
   (MEDIA.includes(l.type) ? DRAW.media : DRAW[l.type])(c, l, w, h, now);
   c.restore();
@@ -584,7 +672,9 @@ function frame() {
     txt(x, 'VÀOOOO! ⚽', 0, -24, 82, '#ffd60a', 'center', 640); txt(x, goalName, 0, 56, 40, '#fff', 'center', 640); x.restore();
     x.save(); x.translate(W/2, H/2); DRAW.effect(x, {kind:'confetti', amount:60}, W, H, now); x.restore();
   }
+  drawShow(x, now);
   drawHandles();
+  drawEditing();
 }
 
 /* ===== Kéo, phóng to, xoay trên màn hình ===== */
@@ -605,9 +695,10 @@ function drawHandles() {
 const handlePos = (w, h, u) => { const k = w >= W*.95 && h >= H*.95 ? 14*u : 0; return [[-w/2+k,-h/2+k],[w/2-k,-h/2+k],[-w/2+k,h/2-k],[w/2-k,h/2-k]]; };
 const rotPos = (w, h, u) => [0, h >= H*.8 ? -h/2 + 32*u : -h/2 - 26*u];
 function local(l, px, py) { const a = -l.rot*Math.PI/180, dx = px - l.x*W, dy = py - l.y*H; return [dx*Math.cos(a) - dy*Math.sin(a), dx*Math.sin(a) + dy*Math.cos(a)]; }
-let drag = null;
+let drag = null, tapped = null;
 const point = e => { const r = ed.getBoundingClientRect(); return [(e.clientX - r.left)*W/r.width, (e.clientY - r.top)*H/r.height]; };
 ed.onpointerdown = e => {
+  tapped = null; closeInline();
   const [px, py] = point(e), u = unit(); let l = selected();
   if (l && l.visible && !l.locked) {
     const [w, h] = sizeOf(l), [lx, ly] = local(l, px, py), near = ([hx, hy]) => Math.hypot(lx-hx, ly-hy) < 18*u;
@@ -616,7 +707,7 @@ ed.onpointerdown = e => {
   }
   if (!drag) {
     l = [...layers()].reverse().find(o => { if (!o.visible || o.locked || o.fit) return false; const [w, h] = sizeOf(o), [lx, ly] = local(o, px, py); return Math.abs(lx) <= w/2 && Math.abs(ly) <= h/2; });
-    if (l) { drag = {mode:'move', l, ox:px - l.x*W, oy:py - l.y*H}; if (sel !== l.id) { sel = l.id; if (tab) tab = 'edit'; refresh(); } }
+    if (l) { drag = {mode:'move', l, ox:px - l.x*W, oy:py - l.y*H, sx:e.clientX, sy:e.clientY, moved:false}; if (sel !== l.id) { sel = l.id; refresh(); } }
     else if (sel !== null) { sel = null; refresh(); }
   }
   if (drag) ed.setPointerCapture(e.pointerId);
@@ -625,12 +716,20 @@ ed.onpointermove = e => {
   if (!drag) return;
   const [px, py] = point(e), l = drag.l;
   if (drag.mode === 'move') {
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8) return;
+    drag.moved = true;
     l.x = clamp((px - drag.ox)/W, -.3, 1.3); l.y = clamp((py - drag.oy)/H, -.3, 1.3);
     for (const k of ['x','y']) if (Math.abs(l[k] - .5) < .012) l[k] = .5;
   } else if (drag.mode === 'size') l.w = clamp(drag.w * Math.hypot(px - l.x*W, py - l.y*H) / drag.d, .03, 3);
   else { let a = Math.atan2(py - l.y*H, px - l.x*W)*180/Math.PI + 90; if (a > 180) a -= 360; const s = Math.round(a/45)*45; l.rot = Math.round(Math.abs(a-s) < 4 ? s : a); }
 };
-ed.onpointerup = ed.onpointercancel = () => { if (drag) { drag = null; refresh(); } };
+ed.onpointerup = e => {
+  if (drag?.mode === 'move' && !drag.moved) { const f = fieldAt(drag.l, ...point(e)); if (f) tapped = [drag.l, f]; }
+  if (drag) { drag = null; refresh(); }
+};
+ed.onpointercancel = () => { drag = null; refresh(); };
+// Mở ô nhập ở sự kiện click để bàn phím điện thoại không bị đóng lại ngay
+ed.onclick = () => { if (tapped) { openInline(...tapped); tapped = null; } };
 ed.onwheel = e => { const l = selected(); if (!l || l.locked) return; e.preventDefault(); l.w = clamp(l.w * (e.deltaY < 0 ? 1.05 : .95), .03, 3); };
 
 /* ===== Mẫu giao diện ===== */
@@ -644,7 +743,7 @@ const TEMPLATES = [
 ];
 function applyTemplate(t) {
   const made = t.make(), hasBg = made.some(([k]) => k === 'bg');
-  const keep = layers().filter(l => MEDIA.includes(l.type) || (!hasBg && l.type === 'bg'));
+  const keep = layers().filter(l => l.pin || MEDIA.includes(l.type) || (!hasBg && l.type === 'bg'));
   scenes[cur].layers = keep;
   // Mẫu có phông nền riêng thì tạm tắt hình ảnh; mẫu khác bật lại những lớp đã tắt tạm
   let hidden = 0;
@@ -658,7 +757,7 @@ function applyTemplate(t) {
 }
 
 /* ===== Cảnh ===== */
-function goScene(i) { if (i === cur) return; fade = {from:scenes[cur], at:performance.now()}; cur = i; sel = null; for (const l of layers()) l.shownAt = performance.now(); updateAudio(); refresh(); }
+function goScene(i) { if (i === cur) return; closeInline(); const pin = layers().find(l => l.pin); if (pin) { scenes[cur].layers = layers().filter(l => l !== pin); scenes[i].layers = [...scenes[i].layers.filter(l => !l.pin), pin]; } fade = {from:scenes[cur], at:performance.now()}; cur = i; sel = null; for (const l of layers()) l.shownAt = performance.now(); updateAudio(); refresh(); }
 function addScene() { scenes.push({name:'Cảnh ' + (scenes.length+1), layers:layers().map(l => ({...l, id:uid++}))}); goScene(scenes.length-1); toast('Đã nhân bản sang cảnh mới'); }
 function deleteScene() { if (scenes.length < 2) return toast('Phải còn ít nhất 1 cảnh'); scenes.splice(cur, 1); cur = Math.max(0, cur-1); sel = null; releaseMedia(); updateAudio(); refresh(); }
 
@@ -679,8 +778,8 @@ function field(obj, [key, label, kind, a, b], after) {
   i.oninput = () => { obj[key] = kind === 'range' || kind === 'number' ? +i.value : i.value; done(); };
   return row(label, i);
 }
-const ENTER = [['none','Không'],['fade','Mờ dần'],['pop','Bật nảy'],['left','Trượt từ trái'],['up','Trượt từ dưới']];
-const ANIM = [['none','Không'],['pulse','Phập phồng'],['float','Bay lơ lửng'],['spin','Xoay tròn'],['swing','Lắc lư'],['shake','Rung'],['blink','Nhấp nháy'],['scroll','Chạy ngang màn hình']];
+const ENTER = [['none','Không'],['fade','Mờ dần'],['pop','Bật nảy'],['flip','Lật vào'],['left','Trượt từ trái'],['up','Trượt từ dưới']];
+const ANIM = [['none','Không'],['flipPause','Lật định kỳ'],['flipY','Lật ngang 3D'],['flipX','Lật dọc 3D'],['coin','Xoay đồng xu'],['tumble','Nhào lộn'],['pulse','Phập phồng'],['float','Bay lơ lửng'],['spin','Xoay tròn'],['swing','Lắc lư'],['shake','Rung'],['blink','Nhấp nháy'],['scroll','Chạy ngang màn hình']];
 const STICKERS = ['⚽','🏆','🔥','❤️','⭐','🎉','🎁','💥','👍','👏','😍','😂','💰','🛒','📣','⚡','✅','❌','➡️','⬇️','🥇','🎵','💯','🆕'];
 function schema(l) {
   switch (l.type) {
@@ -706,19 +805,19 @@ function matchControls() {
 }
 const PANELS = {
   add() {
-    return [h('div', {className:'dock'}, ...DOCK.map(([icon, label, a, b, fn]) => { const i = h('i', {textContent:icon}); i.style.setProperty('--a', a); i.style.setProperty('--b', b); return h('button', {onclick:fn}, i, h('span', {textContent:label})); }))];
+    return [h('div', {className:'dock'}, ...DOCK.map(([name, label, a, b, fn]) => { const i = icon(name); i.style.setProperty('--a', a); i.style.setProperty('--b', b); return h('button', {onclick:fn}, i, h('span', {textContent:label})); }))];
   },
   connect() { return connectPanel(); },
   layers() {
     const list = [...layers()].reverse();
-    const strip = h('div', {className:'scenes'}, ...scenes.map((s, i) => btn(s.name, () => goScene(i), i === cur ? 'on' : '')), btn('＋ Cảnh', addScene), btn('🗑 Xoá cảnh', deleteScene));
+    const strip = h('div', {className:'scenes'}, ...scenes.map((s, i) => btn(s.name, () => goScene(i), i === cur ? 'on' : '')), btn('＋ Cảnh', addScene), btn('Xoá cảnh', deleteScene));
     if (!list.length) return [strip, h('p', {className:'hint', textContent:'Chưa có layer. Mở tab Thêm hoặc chọn một Mẫu.'})];
     return [strip, h('p', {className:'hint', textContent:'Layer ở trên cùng danh sách sẽ đè lên layer phía dưới.'}), ...list.map(l => {
       const sw = h('input', {type:'checkbox', className:'sw', checked:l.visible, title:'Bật/tắt'});
       sw.onclick = e => e.stopPropagation(); sw.onchange = () => { setVisible(l, sw.checked); refresh(); };
       const mv = (label, d) => btn(label, e => { e.stopPropagation(); move(l, d); }, 'mini');
       return h('div', {className:`item${l.id === sel ? ' on' : ''}${l.visible ? '' : ' off'}`, onclick:() => { sel = l.id; tab = 'edit'; refresh(); }},
-        h('span', {className:'ico', textContent:l.type === 'sticker' ? l.emoji : ICONS[l.type]}), h('span', {className:'nm', textContent:l.name}),
+        h('span', {className:'ico'}, l.type === 'sticker' ? l.emoji : icon(LAYER_ICON[l.type])), h('span', {className:'nm', textContent:l.name}),
         mv('▲', 1), mv('▼', -1), btn('🗑', e => { e.stopPropagation(); removeLayer(l); }, 'mini'), sw);
     })];
   },
@@ -741,7 +840,7 @@ const PANELS = {
     if (l.type === 'camera') {
       const bs = [btn('🔄 Đổi trước / sau', () => flipCamera(l))];
       out.push(title('Camera'), group(h('div', {className:'btns'}, ...bs), ...F([['mirror','Lật gương','switch']])));
-      out.push(title('Làm đẹp'), group(...F([['beauty','Bật làm đẹp','switch'],['smooth','Mịn da','range',0,100],['white','Trắng da','range',0,100],['rosy','Hồng hào','range',0,100],['bright','Độ sáng','range',-50,50],['sharp','Độ nét','range',0,100],['filter','Bộ lọc','select',[['0','Tự nhiên'],['1','Ấm áp'],['2','Mát lạnh'],['3','Tươi sáng'],['4','Phim cổ điển'],['5','Đen trắng']]]])));
+      out.push(title('Làm đẹp'), group(...F([['beauty','Bật làm đẹp','switch'],['smooth','Mịn da','range',0,100],['white','Trắng da','range',0,100],['rosy','Hồng hào','range',0,100],['bright','Độ sáng','range',-50,50],['sharp','Độ nét','range',0,100],...NOSE_FIELDS,['filter','Bộ lọc','select',[['0','Tự nhiên'],['1','Ấm áp'],['2','Mát lạnh'],['3','Tươi sáng'],['4','Phim cổ điển'],['5','Đen trắng']]]])));
     }
     if (['camera','video','image'].includes(l.type)) out.push(title('Xoá phông'), group(...F([['ai','Xoá nền tự động','select',[['off','Tắt'],['remove','Xoá nền (AI)'],['blur','Làm mờ nền (AI)']]]], () => { if (l.ai !== 'off') loadAI(); }),
       ...F([['key','Xoá phông xanh','switch'],['keyColor','Màu phông','color'],['sim','Độ mạnh','range',0,100],['soft','Mềm viền','range',0,60]])));
@@ -774,37 +873,377 @@ function renderLiveBar() {
   scenes.forEach((s, i) => kids.push(btn('🎬 ' + s.name, () => goScene(i), i === cur ? 'on' : '')));
   if (layers().some(l => l.type === 'score')) for (const [k, t] of [['a','⚽ Nhà +1'],['b','⚽ Khách +1']]) kids.push(btn(t, () => { match[k]++; goalName = layers().find(l => l.type === 'score')?.['name' + k.toUpperCase()] || ''; goalAt = performance.now(); }));
   for (const l of [...layers()].reverse()) kids.push(btn(`${l.type === 'sticker' ? l.emoji : ICONS[l.type]} ${l.name.slice(0, 14)}`, () => { setVisible(l, !l.visible); refresh(); }, l.visible ? 'on' : ''));
+  for (const p of products) { const on = pinned()?.pin === p.id; kids.push(btn(`📌 ${p.code}`, () => on ? unpin() : pinProduct(p), on ? 'on' : '')); }
+  kids.push(btn('▶ Intro', () => playShow('intro')), btn('▶ Outro', () => playShow('outro')), btn('Dừng', stopShow));
   kids.push(btn('＋ Ảnh', () => pickFile('image/*', true, addImages)), btn('＋ Video', () => pickFile('video/*', true, addVideos)), btn(music.el.paused ? '🎵 Phát nhạc' : '🎵 Dừng nhạc', () => { if (music.i < 0) { if (!music.list.length) return toast('Chưa thêm nhạc'); return playTrack(0); } if (music.el.paused) music.el.play().then(refresh); else { music.el.pause(); refresh(); } }));
   bar.replaceChildren(...kids);
 }
-const TABS = [[null,'🔴','Live'],['add','➕','Thêm'],['layers','🗂','Layer'],['edit','🎛','Chỉnh'],['templates','🎨','Mẫu'],['audio','🎵','Âm thanh'],['connect','🔗','Kết nối']];
-$('tabs').append(...TABS.map(([t, icon, label]) => h('button', {onclick:() => openTab(t === tab ? null : t)}, h('i', {textContent:icon}), h('span', {textContent:label}))));
-function openTab(t) { tab = t; refresh(); }
+/* ===== Bộ biểu tượng nét mảnh (tự vẽ) ===== */
+const ICO = {
+  live:'<circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.8a10.4 10.4 0 0 0 0 14.4M19.4 4.8a10.4 10.4 0 0 1 0 14.4"/>',
+  add:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',
+  layers:'<path d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="M3.5 12.5 12 17l8.500-4.500M3.500 16.500 12 21l8.500-4.500"/>',
+  bag:'<path d="M5 8h14l-1 12.500H6z"/><path d="M8.500 10V7a3.500 3.500 0 0 1 7 0v3"/>',
+  film:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200 15 12l-5 2.800z" fill="currentColor"/>',
+  more:'<circle cx="5.500" cy="12" r="1.700" fill="currentColor"/><circle cx="12" cy="12" r="1.700" fill="currentColor"/><circle cx="18.500" cy="12" r="1.700" fill="currentColor"/>',
+  wand:'<path d="M4 20 15 9M14 4v3M19 9h-3M18.500 4.500l-2 2M9 5v2M8 6h2M19 14v2M18 15h2"/>',
+  pin:'<path d="M9 3.500h6l-1 6 3.500 3.500h-11L10 9.500zM12 13v7.500"/>',
+  rec:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500" fill="currentColor"/>',
+  flip:'<path d="M4 9a8.500 8.500 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3.500v4.500H15M4.500 20.500V16H9"/>',
+  eye:'<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  camera:'<rect x="3" y="7" width="18" height="13" rx="3.500"/><path d="M8.500 7 10 4.500h4L15.500 7"/><circle cx="12" cy="13.500" r="3.500"/>',
+  video:'<rect x="3" y="6.500" width="12.500" height="11" rx="3"/><path d="m15.500 11 5.500-3.500v9L15.500 13"/>',
+  photo:'<rect x="3" y="4.500" width="18" height="15" rx="3.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m4 18 5.500-5 4 3.500 3-2.500 4 3.500"/>',
+  text:'<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+  star:'<path d="m12 3.500 2.500 5.400 5.900.7-4.400 4 1.200 5.900-5.200-3-5.200 3 1.200-5.900-4.400-4 5.900-.7z"/>',
+  ball:'<circle cx="12" cy="12" r="8.500"/><path d="m12 8 3.500 2.600-1.300 4.100H9.800l-1.300-4.100zM12 8V3.500M15.500 10.600 20 9M14.200 14.700l2.600 3.800M9.800 14.700l-2.600 3.800M8.500 10.600 4 9"/>',
+  timer:'<circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 3h5M12 3v3"/>',
+  card:'<rect x="3" y="5" width="18" height="14" rx="3.500"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16c.5-2 5.500-2 6 0M14 10h4M14 14h4"/>',
+  badge:'<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.500" cy="12" r="1.500" fill="currentColor"/><path d="M11.500 12h6"/>',
+  spark:'<path d="M10 4c.8 4.500 2 5.700 6.500 6.500C12 11.300 10.800 12.500 10 17c-.8-4.500-2-5.700-6.500-6.500C8 9.700 9.200 8.500 10 4zM18 15v5M15.500 17.500h5"/>',
+  gradient:'<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M3.800 16 16 3.800M8 20.200 20.200 8"/>',
+  music:'<path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>',
+  screen:'<rect x="3" y="4.500" width="18" height="12" rx="2.500"/><path d="M8 20h8M12 16.500V20"/>',
+  logo:'<circle cx="12" cy="12" r="8.500"/><path d="M15 8.800c-1.500-1.800-6-1.500-6 1 0 3 6.500 1.500 6.500 4.700 0 2.600-5 3-6.800.8"/>',
+  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1.200 1.200M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1.200-1.200"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4 3.500 4.500M17 6h3c0 3-1.500 4-3.500 4.500M12 14v3.500M8 20h8"/>'
+};
+const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</svg>`;
+function icon(n) { const i = h('i'); i.innerHTML = svg(n); return i; }
+const listRow = (ic, color, label, detail, onclick) => { const i = icon(ic); i.style.background = color; return h('button', {className:'cell', type:'button', onclick}, i, h('span', {textContent:label}), h('small', {textContent:detail || ''}), h('b', {textContent:'›'})); };
+const segmented = (items, value, pick) => h('div', {className:'seg full'}, ...items.map(([v, t]) => btn(t, () => pick(v), v === value ? 'on' : '')));
+const store = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) || fallback; } catch (_) { return fallback; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
+function smallImage(file, max, type = 'image/png') {
+  return loadImage(file).then(({el, url}) => {
+    const k = Math.min(1, max / Math.max(el.naturalWidth, el.naturalHeight)), c = h('canvas', {width:Math.max(1, Math.round(el.naturalWidth*k)), height:Math.max(1, Math.round(el.naturalHeight*k))});
+    c.getContext('2d').drawImage(el, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL(type, .86);
+  });
+}
+const imageFrom = src => { const i = new Image(); i.src = src; return i; };
+
+/* ===== Sửa chữ ngay trên màn hình live ===== */
+const TEXT_FIELDS = {
+  text:[['text','Nội dung',null,'area']],
+  sticker:[['emoji','Icon',null]],
+  score:[['league','Tên giải',[-200,-63,400,34]],['nameA','Đội nhà',[-308,-26,240,62]],['nameB','Đội khách',[68,-26,240,62]]],
+  product:[['title','Tên hàng',[-60,-76,288,38]],['price','Giá bán',[-60,-36,288,42]],['old','Giá cũ',[-60,7,140,28]],['phone','Điện thoại',[85,7,143,28]],['code','Mã chốt đơn',[-60,40,288,36]]],
+  countdown:[['label','Tiêu đề',[-205,-32,260,64]],['minutes','Số phút',[62,-32,138,64],'number']],
+  badge:[['label','Chữ trên nhãn',[-105,-32,210,64]]],
+  lower:[['title','Tên',[-264,-46,548,56]],['sub','Dòng phụ',[-264,10,548,40]]]
+};
+let editing = null;   // {l, field}
+function fieldAt(l, px, py) {
+  const list = TEXT_FIELDS[l.type]; if (!list) return null;
+  if (!BASE[l.type]) return list[0];
+  const [w] = sizeOf(l), k = BASE[l.type][0] / w, [lx, ly] = local(l, px, py).map(v => v * k);
+  const dist = ([, , b]) => Math.hypot(Math.max(b[0]-lx, 0, lx-b[0]-b[2]), Math.max(b[1]-ly, 0, ly-b[1]-b[3]));
+  return [...list].sort((a, b) => dist(a) - dist(b))[0];
+}
+function openInline(l, f) {
+  closeInline(); sel = l.id; editing = {l, field:f};
+  const [key, label, , kind] = f, box = $('inline');
+  const input = h(kind === 'area' ? 'textarea' : 'input', {value:l[key], spellcheck:false, id:'inlineInput'});
+  if (kind === 'number') input.type = 'number';
+  if (kind === 'area') input.rows = 2;
+  input.oninput = () => { l[key] = kind === 'number' ? Math.max(0, +input.value || 0) : input.value; if (key === 'minutes') l.end = 0; syncPin(l); save(); };
+  input.onkeydown = e => { if (e.key === 'Escape' || (e.key === 'Enter' && kind !== 'area')) closeInline(true); };
+  const tools = l.type === 'text' ? h('div', {className:'tools'},
+    btn('A−', () => { l.size = Math.max(16, l.size - 6); placeInline(); save(); }), btn('A+', () => { l.size = Math.min(140, l.size + 6); placeInline(); save(); }),
+    ...['#ffffff','#ffd60a','#ff375f','#30d158','#0a84ff','#111111'].map(c => { const b = btn('', () => { l.color = c; save(); }, 'swatch'); b.style.background = c; return b; })) : null;
+  box.replaceChildren(...[h('div', {className:'cap'}, h('span', {textContent:label}), btn('Xong', () => closeInline(true), 'link')), input, tools].filter(Boolean));
+  box.hidden = false; placeInline(); refresh(); input.focus(); if (kind !== 'number') input.select();
+}
+function placeInline() {
+  if (!editing) return;
+  const {l, field:[, , b]} = editing, r = ed.getBoundingClientRect(), box = $('inline');
+  const [w] = sizeOf(l), k = b ? w / BASE[l.type][0] : 0, oy = b ? (b[1] + b[3]/2) * k : 0;
+  const cy = r.top + (l.y*H + oy) * r.height / H, vh = window.visualViewport?.height || innerHeight;
+  // Bàn phím che nửa dưới, nên ô nhập luôn nằm ở nửa trên
+  box.style.top = clamp(cy + 24, 62, Math.max(62, vh * .38)) + 'px';
+}
+function closeInline(redraw) { if (!editing) return; editing = null; $('inline').hidden = true; $('inline').replaceChildren(); document.activeElement?.blur(); if (redraw) { sel = null; refresh(); } }
+function drawEditing() {
+  if (!editing) return;
+  const {l, field:[, , b]} = editing, [w, hh] = sizeOf(l), u = unit(), k = b ? w / BASE[l.type][0] : 0;
+  ex.save(); ex.translate(l.x*W, l.y*H); ex.rotate(l.rot*Math.PI/180); ex.setLineDash([8*u, 5*u]); ex.lineWidth = 2*u; ex.strokeStyle = '#ffd60a';
+  if (b) ex.strokeRect(b[0]*k, b[1]*k, b[2]*k, b[3]*k); else ex.strokeRect(-w/2, -hh/2, w, hh);
+  ex.restore();
+}
+window.visualViewport?.addEventListener('resize', placeInline);
+
+/* ===== Thon mũi: tìm mốc khuôn mặt bằng MediaPipe (cần mạng lần đầu) ===== */
+let faceFinder = null, faceLoading = false, faceStamp = 0;
+async function loadFace() {
+  if (faceFinder || faceLoading) return;
+  faceLoading = true; toast('Đang tải bộ nhận diện khuôn mặt (cần mạng)…');
+  try {
+    const lib = await import(MP + '/vision_bundle.mjs');
+    const files = await lib.FilesetResolver.forVisionTasks(MP + '/wasm');
+    faceFinder = await lib.FaceLandmarker.createFromOptions(files, {
+      baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},
+      runningMode:'VIDEO', numFaces:1});
+    toast('Chỉnh mũi đã sẵn sàng');
+  } catch (e) {
+    console.warn(e); toast('Không tải được bộ nhận diện khuôn mặt. Kiểm tra mạng rồi thử lại.');
+    for (const s of scenes) for (const l of s.layers) if (l.type === 'camera') l.noseSlim = l.noseSmall = 0;
+    refresh();
+  }
+  faceLoading = false;
+}
+const NOSE = [129, 358, 1, 6, 2];   // cánh mũi trái, phải, chóp, sống, chân mũi
+function findNose(m, el) {
+  if (m.faceStamp === el.currentTime) return m.nose;
+  m.faceStamp = el.currentTime;
+  faceStamp = Math.max(faceStamp + 1, Math.round(performance.now()));
+  const face = faceFinder.detectForVideo(el, faceStamp).faceLandmarks?.[0];
+  if (!face) return (m.nose = null);
+  const now = NOSE.map(i => [face[i].x, face[i].y]);
+  const jump = m.nose ? Math.hypot(now[2][0] - m.nose[2][0], now[2][1] - m.nose[2][1]) : 1;
+  const a = jump > .03 ? 1 : .55;   // làm mượt khi đứng yên, bám nhanh khi di chuyển
+  return (m.nose = m.nose ? now.map((p, i) => [m.nose[i][0] + (p[0] - m.nose[i][0])*a, m.nose[i][1] + (p[1] - m.nose[i][1])*a]) : now);
+}
+function noseUniforms(l, m, w, hh) {
+  let n = null;
+  if (l.type === 'camera' && l.beauty && (l.noseSlim || l.noseSmall)) {
+    if (!faceFinder) loadFace(); else { try { n = findNose(m, m.el); } catch (e) { console.warn(e); } }
+  }
+  gl.uniform1f(U.noseOn, n ? 1 : 0); if (!n) return;
+  const [L, R, tip, top, base] = n.map(([px, py]) => [px*w, (1 - py)*hh]);
+  const width = Math.max(1, Math.hypot(R[0]-L[0], R[1]-L[1])), tall = Math.hypot(top[0]-base[0], top[1]-base[1]);
+  gl.uniform2f(U.size, w, hh);
+  gl.uniform2f(U.noseC, ((L[0]+R[0])/2 + tip[0])/2, ((L[1]+R[1])/2 + tip[1])/2);
+  gl.uniform2f(U.noseAx, (R[0]-L[0])/width, (R[1]-L[1])/width);
+  gl.uniform2f(U.noseR, width*1.15, Math.max(tall*.85, width*.85));
+  gl.uniform2f(U.noseK, l.noseSlim/100*.45, l.noseSmall/100*.35);
+}
+const NOSE_FIELDS = [['noseSlim','Thon mũi','range',0,100],['noseSmall','Gọn mũi','range',0,100]];
+
+/* ===== Intro và Outro ===== */
+const SHOWS = {
+  intro:[
+    {id:'neon', name:'Neon', title:'BẮT ĐẦU LIVE', sub:'Chào mừng cả nhà', a:'#ff2d92', b:'#32d2ff'},
+    {id:'pitch', name:'Sân cỏ', title:'TRẬN CẦU TÂM ĐIỂM', sub:'Trực tiếp bóng đá', a:'#0a6b32', b:'#35c759'},
+    {id:'aurora', name:'Cực quang', title:'Xin chào', sub:'Buổi live sắp bắt đầu', a:'#5e5ce6', b:'#ff6482'},
+    {id:'cinema', name:'Điện ảnh', title:'TRÂN TRỌNG GIỚI THIỆU', sub:'Chương trình trực tiếp', a:'#000000', b:'#c9a227'},
+    {id:'burst', name:'Siêu sale', title:'SIÊU SALE', sub:'Giá sốc chỉ trong hôm nay', a:'#e8174a', b:'#ffd60a'},
+    {id:'count', name:'Đếm 3-2-1', title:'SẴN SÀNG', sub:'', a:'#111322', b:'#0a84ff'}
+  ],
+  outro:[
+    {id:'thanks', name:'Cảm ơn', title:'CẢM ƠN CẢ NHÀ', sub:'Hẹn gặp lại lần sau', a:'#7a1fa2', b:'#ff375f'},
+    {id:'follow', name:'Theo dõi', title:'ĐỪNG QUÊN THEO DÕI', sub:'Bấm theo dõi để không bỏ lỡ', a:'#0b2a5b', b:'#0a84ff'},
+    {id:'night', name:'Tạm biệt', title:'TẠM BIỆT', sub:'Chúc cả nhà ngủ ngon', a:'#050718', b:'#3a3a8c'},
+    {id:'result', name:'Kết quả', title:'KẾT THÚC TRẬN ĐẤU', sub:'Cảm ơn đã theo dõi', a:'#0a4a28', b:'#1fa855'},
+    {id:'order', name:'Chốt đơn', title:'CHỐT ĐƠN THÀNH CÔNG', sub:'Shop sẽ liên hệ xác nhận', a:'#ff6a00', b:'#e8174a'},
+    {id:'gold', name:'Ánh vàng', title:'XIN CẢM ƠN', sub:'Trân trọng kính chào', a:'#141006', b:'#c9a227'}
+  ]
+};
+const SHOW_KEY = 's-live-show';
+const showCfg = Object.assign({kind:'intro', logo:'', intro:{style:'neon', title:SHOWS.intro[0].title, sub:SHOWS.intro[0].sub, sec:5}, outro:{style:'thanks', title:SHOWS.outro[0].title, sub:SHOWS.outro[0].sub, sec:7, hold:true}}, store(SHOW_KEY, {}));
+let showLogo = showCfg.logo ? imageFrom(showCfg.logo) : null, show = null;
+const saveShow = () => keep(SHOW_KEY, showCfg);
+function playShow(kind) {
+  const c = showCfg[kind];
+  show = {kind, ...c, sec:clamp(+c.sec || 5, 2, 60), hold:kind === 'outro' && c.hold, def:SHOWS[kind].find(s => s.id === c.style) || SHOWS[kind][0], at:performance.now()};
+  toast(`Đang chạy ${kind}`); refresh();
+}
+function stopShow() { if (show) { const t = (performance.now() - show.at)/1000; show.hold = false; show.sec = Math.min(show.sec, t + .5); } }
+function drawShow(c, now) {
+  if (!show) return;
+  const t = (now - show.at)/1000;
+  if (!show.hold && t >= show.sec) { show = null; setTimeout(refresh); return; }
+  const alpha = Math.min(1, t/.3, show.hold ? 1 : (show.sec - t)/.5);
+  c.save(); c.globalAlpha = clamp(alpha, 0, 1); paintShow(c, show, t, now); c.restore();
+}
+const ease = p => { p = clamp(p, 0, 1); return 1 - Math.pow(1-p, 3); };
+const back = p => { p = clamp(p, 0, 1) - 1; return 1 + 2.7*p*p*p + 1.7*p*p; };
+function paintShow(c, s, t, now) {
+  const d = s.def, id = d.id, u = Math.min(W, H)/720, cx = W/2, cy = H/2, base = c.globalAlpha;
+  c.fillStyle = grad(c, 0, 0, W, H, d.a, id === 'cinema' || id === 'gold' || id === 'night' ? d.a : d.b); c.fillRect(0, 0, W, H);
+  const fx = (kind, amount) => { c.save(); c.translate(cx, cy); DRAW.effect(c, {kind, amount}, W, H, now); c.restore(); c.globalAlpha = base; };
+  const glow = (gx, gy, r, col) => { const g = c.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+  if (id === 'neon') {
+    glow(cx, cy, Math.max(W, H)*.6, 'rgba(10,6,30,.92)'); c.strokeStyle = rgba(d.b, .35); c.lineWidth = 2*u;
+    for (let i = 0; i < 14; i++) { const p = (i/14 + t*.12) % 1, y = cy + p*p*H*.5; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    for (let i = -8; i <= 8; i++) { c.beginPath(); c.moveTo(cx + i*40*u, cy); c.lineTo(cx + i*260*u, H); c.stroke(); }
+  }
+  if (id === 'pitch' || id === 'result') { c.save(); c.translate(cx, cy); DRAW.bg(c, {c1:d.a, c2:d.b, pattern:'pitch'}, W, H, now); c.restore(); c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0, 0, W, H); }
+  if (id === 'aurora') for (let i = 0; i < 4; i++) glow(cx + Math.sin(t*.8 + i*1.7)*W*.4, cy + Math.cos(t*.6 + i*2.3)*H*.35, Math.max(W, H)*.4, ['rgba(50,210,255,.55)','rgba(255,214,10,.35)','rgba(191,90,242,.55)','rgba(48,209,88,.4)'][i]);
+  if (id === 'burst' || id === 'order') {
+    c.save(); c.translate(cx, cy); c.rotate(t*.35); c.fillStyle = 'rgba(255,255,255,.12)';
+    for (let i = 0; i < 18; i += 2) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, Math.hypot(W, H), i*Math.PI/9, (i+1)*Math.PI/9); c.fill(); }
+    c.restore();
+  }
+  if (id === 'cinema' || id === 'gold') glow(cx, cy, Math.max(W, H)*(.35 + .05*Math.sin(t*1.5)), rgba(d.b, .35));
+  if (id === 'night' || id === 'gold') fx('stars', 36);
+  if (id === 'thanks') fx('hearts', 34);
+  if (id === 'burst') fx('money', 20);
+  if (id === 'order' || id === 'result') fx('confetti', 50);
+  if (id === 'follow') glow(cx, cy*.7, Math.max(W, H)*.45, 'rgba(255,255,255,.2)');
+
+  const hasLogo = showLogo?.complete && showLogo.naturalWidth;
+  if (hasLogo) {
+    const size = 170*u, p = back(t/.9), flip = t < 1.4 ? Math.cos(ease(t/1.4)*Math.PI*4) : 1;
+    c.save(); c.translate(cx, cy - 200*u); c.scale(Math.max(.02, p)*(Math.abs(flip) < .02 ? .02 : flip), Math.max(.02, p));
+    cover(c, showLogo, showLogo.naturalWidth, showLogo.naturalHeight, -size/2, -size/2, size, size, true); c.restore();
+  } else if (id === 'pitch') { c.save(); c.translate(cx - (1 - ease(t/1))*W*.7, cy - 200*u); c.rotate((1 - ease(t/1.2))*-12); txt(c, '⚽', 0, 0, 130*u, '#fff', 'center'); c.restore(); }
+
+  if (id === 'count' && t < 3) {
+    const n = 3 - Math.floor(t), p = t % 1; c.save(); c.translate(cx, cy); c.scale(1.6 - ease(p*2)*.6, 1.6 - ease(p*2)*.6);
+    c.strokeStyle = d.b; c.lineWidth = 12*u; c.beginPath(); c.arc(0, 0, 170*u, -Math.PI/2, -Math.PI/2 + (1-p)*Math.PI*2); c.stroke(); txt(c, String(n), 0, 8*u, 220*u, '#fff', 'center'); c.restore(); return;
+  }
+  if (id === 'cinema') { const bar = H*.12*ease(t/.8); c.fillStyle = '#000'; c.fillRect(0, 0, W, bar); c.fillRect(0, H - bar, W, bar); }
+  const start = id === 'count' ? 3 : hasLogo ? .5 : .15, p1 = ease((t - start)/.7), p2 = ease((t - start - .35)/.7);
+  if (id === 'aurora') { c.globalAlpha = base*p1; rr(c, cx - Math.min(W*.46, 440*u), cy - 90*u, Math.min(W*.92, 880*u), 210*u, 'rgba(255,255,255,.16)', 44*u); }
+  c.globalAlpha = base*p1;
+  c.save(); c.translate(cx, cy - 20*u + (1-p1)*60*u);
+  if (id === 'burst' || id === 'order') { const k = Math.max(.05, back((t - start)/.7))*(1 + .03*Math.sin(t*6)); c.scale(k, k); c.rotate(-.03); }
+  if (id === 'neon') { c.shadowColor = d.a; c.shadowBlur = 30*u; }
+  else { c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16*u; }
+  if (id === 'cinema' && 'letterSpacing' in c) c.letterSpacing = `${(1 - p1)*18 + 3}px`;
+  txt(c, s.title, 0, 0, (id === 'burst' ? 110 : 68)*u, id === 'burst' ? d.b : id === 'gold' || id === 'cinema' ? '#f4d675' : '#fff', 'center', W*.88);
+  c.restore();
+  c.globalAlpha = base*p2;
+  if (id === 'result') {
+    const sc = scenes.flatMap(z => z.layers).find(l => l.type === 'score');
+    rr(c, cx - 110*u, cy + 30*u, 220*u, 100*u, '#fff', 26*u); txt(c, `${match.a} - ${match.b}`, cx, cy + 82*u, 64*u, '#11131c', 'center', 200*u);
+    txt(c, `${sc?.nameA || 'ĐỘI A'}  •  ${sc?.nameB || 'ĐỘI B'}`, cx, cy + 170*u, 34*u, '#fff', 'center', W*.88);
+    txt(c, s.sub, cx, cy + 225*u, 28*u, '#d8ffe5', 'center', W*.85, 600);
+  } else txt(c, s.sub, cx, cy + 70*u + (1-p2)*40*u, 34*u, '#f1f1f6', 'center', W*.85, 600);
+  if (id === 'follow') { const k = 1 + .06*Math.sin(t*5); c.save(); c.translate(cx, cy + 190*u); c.scale(k, k); rr(c, -150*u, -42*u, 300*u, 84*u, '#ff375f', 42*u); txt(c, '＋ Theo dõi', 0, 3*u, 38*u, '#fff', 'center'); c.restore(); }
+}
+function showPanel(kind) {
+  const c = showCfg[kind];
+  const cards = h('div', {className:'tpls'}, ...SHOWS[kind].map(s => {
+    const preview = h('canvas', {width:240, height:136});
+    const pc = preview.getContext('2d'), [ow, oh] = [W, H]; W = 960; H = 544; pc.scale(.25, .25); paintShow(pc, {def:s, title:s.title, sub:s.sub}, s.id === 'count' ? .4 : 2.2, 2200); W = ow; H = oh;
+    return h('button', {className:'tpl' + (c.style === s.id ? ' on' : ''), type:'button', onclick:() => { Object.assign(c, {style:s.id, title:s.title, sub:s.sub}); saveShow(); refresh(); }}, preview, h('span', {textContent:s.name}));
+  }));
+  return [group(h('div', {className:'btns'}, btn(`▶ Phát ${kind}`, () => playShow(kind), 'blue'), btn('Dừng', stopShow))), cards,
+    title('Nội dung'), group(...[['title','Tiêu đề','text'],['sub','Dòng phụ','text'],['sec','Số giây','number']].map(f => field(c, f, saveShow)),
+      ...(kind === 'outro' ? [field(c, ['hold','Giữ màn hình đến khi bấm Dừng','switch'], saveShow)] : []),
+      h('div', {className:'btns'}, btn('Chọn logo', () => pickFile('image/*', false, async ([f]) => { if (!f) return; try { showCfg.logo = await smallImage(f, 400); showLogo = imageFrom(showCfg.logo); saveShow(); toast('Đã thêm logo vào intro / outro'); refresh(); } catch (e) { toast(e.message); } })),
+        showCfg.logo && btn('Bỏ logo', () => { showCfg.logo = ''; showLogo = null; saveShow(); refresh(); })))];
+}
+
+/* ===== Ghim sản phẩm lên màn live ===== */
+const SHOP_KEY = 's-live-products';
+let products = store(SHOP_KEY, []), openProduct = null;
+const saveShop = () => { if (!keep(SHOP_KEY, products)) toast('Hết chỗ lưu, hãy xoá bớt sản phẩm'); };
+const pinned = () => scenes.flatMap(s => s.layers).find(l => l.pin);
+function productImage(p, l) {
+  if (!p.img) { l.img = null; return; }
+  const id = uid++; media.set(id, {kind:'image', el:imageFrom(p.img)}); l.img = id;
+}
+function unpin() { for (const s of scenes) s.layers = s.layers.filter(l => !l.pin); sel = null; closeInline(); releaseMedia(); refresh(); }
+function pinProduct(p) {
+  for (const s of scenes) s.layers = s.layers.filter(l => !l.pin);
+  const port = H > W;
+  const l = newLayer('product', {pin:p.id, name:'Ghim: ' + p.name, title:p.name, price:p.price, old:p.old, code:p.code, phone:p.phone, enter:'up', x:port ? .34 : .22, y:port ? .76 : .74});
+  productImage(p, l); keepInside(l); layers().push(l); releaseMedia(); refresh(); toast('Đã ghim lên màn live');
+}
+// Sửa chữ trực tiếp trên thẻ đã ghim thì cập nhật luôn vào danh sách sản phẩm
+function syncPin(l) {
+  const p = l.pin && products.find(q => q.id === l.pin); if (!p) return;
+  Object.assign(p, {name:l.title, price:l.price, old:l.old, code:l.code, phone:l.phone}); l.name = 'Ghim: ' + l.title; saveShop();
+}
+function shopPanel() {
+  const live = pinned();
+  const rows = products.map((p, i) => {
+    const on = live?.pin === p.id, thumb = p.img ? h('img', {src:p.img, alt:''}) : icon('bag');
+    const head = h('div', {className:'prod' + (on ? ' on' : ''), onclick:() => { openProduct = openProduct === p.id ? null : p.id; refresh(); }},
+      thumb, h('div', {}, h('b', {textContent:p.name || 'Chưa đặt tên'}), h('span', {textContent:`${p.price} • Mã ${p.code}`})),
+      btn(on ? 'Bỏ ghim' : 'Ghim', e => { e.stopPropagation(); on ? unpin() : pinProduct(p); }, on ? 'chip red' : 'chip blue'));
+    if (openProduct !== p.id) return head;
+    const apply = () => { saveShop(); const l = pinned(); if (l?.pin === p.id) { Object.assign(l, {title:p.name, price:p.price, old:p.old, code:p.code, phone:p.phone, name:'Ghim: ' + p.name}); } };
+    return h('div', {}, head, group(...[['name','Tên hàng','text'],['price','Giá bán','text'],['old','Giá cũ','text'],['code','Mã chốt','text'],['phone','Điện thoại','text']].map(f => field(p, f, apply)),
+      h('div', {className:'btns'}, btn('Chọn ảnh', () => pickFile('image/*', false, async ([f]) => { if (!f) return; try { p.img = await smallImage(f, 360, 'image/jpeg'); saveShop(); const l = pinned(); if (l?.pin === p.id) { productImage(p, l); releaseMedia(); } refresh(); } catch (e) { toast(e.message); } })),
+        btn('Xoá sản phẩm', () => { if (pinned()?.pin === p.id) unpin(); products.splice(i, 1); saveShop(); refresh(); }, 'red'))));
+  });
+  return [group(h('div', {className:'btns'}, btn('＋ Thêm sản phẩm', () => { const p = {id:Date.now(), name:'Sản phẩm mới', price:'99.000đ', old:'', code:'A' + String(products.length+1).padStart(2,'0'), phone:'', img:''}; products.push(p); openProduct = p.id; saveShop(); refresh(); }, 'blue'), live && btn('Bỏ ghim', unpin))),
+    products.length ? h('p', {className:'hint', textContent:'Bấm “Ghim” để hiện lên màn live. Chạm vào chữ trên thẻ để sửa ngay.'}) : h('p', {className:'hint', textContent:'Thêm sản phẩm một lần, khi live chỉ cần bấm “Ghim”.'}), ...rows];
+}
+
+/* ===== Logo có hiệu ứng xoay lật ===== */
+function addLogo() {
+  pickFile('image/*', false, async ([f]) => {
+    if (!f) return;
+    try { const {el, url} = await loadImage(f), id = uid++; media.set(id, {kind:'image', el, url}); add('image', {media:id, name:'Logo', w:H > W ? .24 : .13, x:.83, y:.12, anim:'flipPause', enter:'flip'}); } catch (e) { toast(e.message); }
+  });
+}
+function flipScale(anim, t) {
+  const safe = v => Math.abs(v) < .02 ? .02 : v;
+  if (anim === 'flipY') return [safe(Math.cos(t*2.4)), 1, 0];
+  if (anim === 'flipX') return [1, safe(Math.cos(t*2.4)), 0];
+  if (anim === 'coin') return [safe(Math.abs(Math.cos(t*2.8))), 1 + .06*Math.abs(Math.sin(t*2.8)), 0];
+  if (anim === 'flipPause') { const p = t % 3.5; return [p < 1 ? safe(Math.cos(ease(p)*Math.PI*2)) : 1, 1, 0]; }
+  if (anim === 'tumble') return [safe(Math.cos(t*2)), safe(.85 + .15*Math.cos(t*3)), Math.sin(t*1.5)*.35];
+  return [1, 1, 0];
+}
+
+/* ===== Các trang trong bảng ===== */
+let studioPage = 'templates';
+Object.assign(PANELS, {
+  shop:shopPanel,
+  studio() {
+    return [segmented([['templates','Mẫu live'],['intro','Intro'],['outro','Outro']], studioPage, v => { studioPage = v; refresh(); }),
+      ...(studioPage === 'templates' ? PANELS.templates() : showPanel(studioPage))];
+  },
+  more() {
+    const cam = layers().find(l => l.type === 'camera');
+    return [h('div', {className:'cells'},
+      listRow('sliders', '#8e8e93', 'Chỉnh sửa layer', selected()?.name.slice(0, 14), () => openTab('edit')),
+      listRow('wand', '#ff375f', 'Làm đẹp & xoá phông', cam ? '' : 'Chưa có camera', () => openTab('beauty')),
+      listRow('trophy', '#30b352', 'Tỉ số & đồng hồ', `${match.a} - ${match.b}`, () => { sel = null; openTab('edit'); })),
+    h('div', {className:'cells'},
+      listRow('music', '#ff2d55', 'Âm thanh & nhạc nền', mic.stream ? 'Mic bật' : '', () => openTab('audio')),
+      listRow('link', '#0a84ff', 'Kết nối nền tảng', live.on ? 'Đang live' : '', () => openTab('connect')))];
+  },
+  beauty() {
+    const l = (selected()?.type === 'camera' && selected()) || layers().find(o => o.type === 'camera' && o.visible);
+    if (!l) return [h('p', {className:'hint', textContent:'Chưa có camera trong cảnh này.'}), group(h('div', {className:'btns'}, btn('Bật camera', () => addCamera(undefined, false), 'blue')))];
+    const F = list => list.map(f => field(l, f, k => { if (k.startsWith('nose') && l[k] > 0) loadFace(); }));
+    return [title('Khuôn mũi'), group(...F(NOSE_FIELDS)), h('p', {className:'hint', textContent:'Cần mạng ở lần dùng đầu. Để mặt nhìn thẳng, đủ sáng; kéo nhẹ cho tự nhiên.'}),
+      title('Làn da'), group(...F([['beauty','Bật làm đẹp','switch'],['smooth','Mịn da','range',0,100],['white','Trắng da','range',0,100],['rosy','Hồng hào','range',0,100],['bright','Độ sáng','range',-50,50],['sharp','Độ nét','range',0,100],['filter','Bộ lọc','select',[['0','Tự nhiên'],['1','Ấm áp'],['2','Mát lạnh'],['3','Tươi sáng'],['4','Phim cổ điển'],['5','Đen trắng']]]])),
+      title('Xoá phông'), group(field(l, ['ai','Xoá nền tự động','select',[['off','Tắt'],['remove','Xoá nền (AI)'],['blur','Làm mờ nền (AI)']]], () => { if (l.ai !== 'off') loadAI(); }),
+        ...[['key','Xoá phông xanh','switch'],['keyColor','Màu phông','color'],['sim','Độ mạnh','range',0,100],['soft','Mềm viền','range',0,60]].map(f => field(l, f)))];
+  }
+});
+
+const TABS = [[null,'live','Live'],['add','add','Thêm'],['layers','layers','Layer'],['shop','bag','Sản phẩm'],['studio','film','Intro · Mẫu'],['more','more','Khác']];
+const SUB = {edit:'Chỉnh sửa', beauty:'Làm đẹp', audio:'Âm thanh', connect:'Kết nối'};
+$('tabs').append(...TABS.map(([t, name, label]) => h('button', {onclick:() => openTab(t === tab ? null : t)}, icon(name), h('span', {textContent:label}))));
+function openTab(t) { closeInline(); tab = t; refresh(); }
 function refresh() {
-  [...$('tabs').children].forEach((b, i) => b.classList.toggle('on', TABS[i][0] === tab));
+  if (editing && !layers().includes(editing.l)) closeInline();
+  const shown = SUB[tab] ? 'more' : tab;
+  [...$('tabs').children].forEach((b, i) => b.classList.toggle('on', TABS[i][0] === shown));
   $('sheet').hidden = !tab; document.body.classList.toggle('open', !!tab);
-  const p = $('panel'), key = tab + ':' + sel, top = p.dataset.key === key ? p.scrollTop : 0;
-  if (tab) { $('sheetTitle').textContent = TABS.find(t => t[0] === tab)[2]; p.replaceChildren(...PANELS[tab]()); p.dataset.key = key; p.scrollTop = top; }
+  const p = $('panel'), key = tab + ':' + sel + ':' + studioPage, top = p.dataset.key === key ? p.scrollTop : 0;
+  if (tab) { $('sheetTitle').textContent = SUB[tab] || TABS.find(t => t[0] === tab)[2]; $('backSheet').classList.toggle('none', !SUB[tab]); p.replaceChildren(...PANELS[tab]()); p.dataset.key = key; p.scrollTop = top; }
   else p.replaceChildren();
-  const l = selected(); $('editChip').hidden = !!tab || !l; if (l) $('editChip').textContent = '✎ Chỉnh ' + l.name.slice(0, 16);
+  const l = selected(); $('editChip').hidden = !!tab || !l || !!editing; if (l) $('editChip').textContent = 'Tuỳ chỉnh ' + l.name.slice(0, 16);
   $('matchBtn').hidden = !layers().some(o => o.type === 'score');
   renderLiveBar(); renderConn(); updateAudio(); save();
 }
+const LAYER_ICON = {camera:'camera',video:'video',image:'photo',screen:'screen',text:'text',score:'ball',product:'bag',countdown:'timer',badge:'badge',lower:'card',bg:'gradient',effect:'spark'};
 const DOCK = [
-  ['📷','Camera','#0a84ff','#0040dd', () => { const used = [...media.values()].filter(m => m.kind === 'camera').map(m => m.stream.getVideoTracks()[0].getSettings().deviceId); addCamera(cameras.find(c => used.length && !used.includes(c.deviceId))?.deviceId); }],
-  ['🎬','Video','#bf5af2','#7d2ae8', () => pickFile('video/*', true, addVideos)],
-  ['🖼️','Ảnh','#30d158','#0a8f3c', () => pickFile('image/*', true, addImages)],
-  ['🔤','Chạy chữ','#ff9f0a','#e0670a', () => add('text')],
-  ['✨','Icon','#ff375f','#bf2a8c', () => add('sticker', {enter:'pop'})],
-  ['⚽','Tỉ số','#34c759','#0a6b3a', () => add('score')],
-  ['🛍️','Sản phẩm','#ff6482','#e8174a', () => add('product', {enter:'up'})],
-  ['⏱️','Đếm ngược','#ffd60a','#ff9500', () => add('countdown')],
-  ['🪪','Tên','#5e5ce6','#3a38b0', () => add('lower', {enter:'left'})],
-  ['🔴','Nhãn LIVE','#ff453a','#b3140b', () => add('badge')],
-  ['🎉','Hiệu ứng','#64d2ff','#0a84ff', () => add('effect')],
-  ['🌈','Phông nền','#ac8eff','#0a9fb5', () => add('bg')],
-  ['🎵','Nhạc nền','#ff2d92','#8a2be2', () => openTab('audio')],
-  ['🖥️','Màn hình','#8e8e93','#48484a', addScreen]
+  ['camera','Camera','#0a84ff','#0040dd', () => { const used = [...media.values()].filter(m => m.kind === 'camera').map(m => m.stream.getVideoTracks()[0].getSettings().deviceId); addCamera(cameras.find(c => used.length && !used.includes(c.deviceId))?.deviceId); }],
+  ['video','Video','#bf5af2','#7d2ae8', () => pickFile('video/*', true, addVideos)],
+  ['photo','Ảnh','#30d158','#0a8f3c', () => pickFile('image/*', true, addImages)],
+  ['logo','Logo xoay','#64d2ff','#5e5ce6', addLogo],
+  ['text','Chạy chữ','#ff9f0a','#e0670a', () => add('text')],
+  ['star','Icon','#ff375f','#bf2a8c', () => add('sticker', {enter:'pop'})],
+  ['ball','Tỉ số','#34c759','#0a6b3a', () => add('score')],
+  ['bag','Sản phẩm','#ff6482','#e8174a', () => add('product', {enter:'up'})],
+  ['timer','Đếm ngược','#ffd60a','#ff9500', () => add('countdown')],
+  ['card','Tên','#5e5ce6','#3a38b0', () => add('lower', {enter:'left'})],
+  ['badge','Nhãn LIVE','#ff453a','#b3140b', () => add('badge')],
+  ['spark','Hiệu ứng','#64d2ff','#0a84ff', () => add('effect')],
+  ['gradient','Phông nền','#ac8eff','#0a9fb5', () => add('bg')],
+  ['music','Nhạc nền','#ff2d92','#8a2be2', () => openTab('audio')],
+  ['screen','Màn hình','#8e8e93','#48484a', addScreen]
 ].filter(d => d[1] !== 'Màn hình' || (!ANDROID && navigator.mediaDevices?.getDisplayMedia));
 
 /* ===== Khung hình, toàn màn hình, phát, ghi ===== */
@@ -827,7 +1266,11 @@ $('editChip').onclick = () => openTab('edit');
 $('connBtn').onclick = () => openTab('connect');
 $('goBtn').onclick = () => live.on ? askStop() : startLive();
 $('matchBtn').onclick = () => { sel = null; openTab('edit'); };
-$('beautyBtn').onclick = () => { const c = layers().find(l => l.type === 'camera'); if (!c) return toast('Hãy thêm camera trước'); sel = c.id; openTab('edit'); [...$('panel').querySelectorAll('h4')].find(e => e.textContent === 'Làm đẹp')?.scrollIntoView(); };
+$('beautyBtn').onclick = () => openTab('beauty');
+$('pinBtn').onclick = () => openTab('shop');
+$('backSheet').onclick = () => openTab('more');
+for (const [id, name] of [['flipBtn','flip'],['liveBtn','eye']]) $(id).innerHTML = svg(name);
+for (const [id, name] of [['beautyBtn','wand'],['pinBtn','pin'],['matchBtn','trophy'],['recBtn','rec']]) $(id).querySelector('i').innerHTML = svg(name);
 $('flipBtn').onclick = () => { const c = layers().find(l => l.type === 'camera'); if (c) flipCamera(c); else addCamera(undefined, false); };
 function setLive(on) {
   document.body.classList.toggle('live', on); fitStage(); renderLiveBar();
@@ -870,7 +1313,7 @@ $('recBtn').onclick = () => {
   };
   recorder.start(1000); recStart = Date.now(); recUI(true);
 };
-function recUI(on) { $('recBtn').classList.toggle('on', on); $('recBtn').querySelector('i').textContent = on ? '⏹' : '⏺'; $('recBtn').querySelector('span').textContent = on ? 'Dừng ghi' : 'Ghi hình'; }
+function recUI(on) { $('recBtn').classList.toggle('on', on); $('recBtn').querySelector('span').textContent = on ? 'Dừng ghi' : 'Ghi hình'; }
 setInterval(() => {
   const t = [];
   if (live.on) t.push('LIVE ' + mmss((Date.now() - live.since)/1000));
@@ -1014,7 +1457,7 @@ function stopLive() {
 const KEY = 's-live-studio-2'; let saveT, ready = false;
 function save() {
   if (!ready) return; clearTimeout(saveT);
-  saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ratio, cur, uid, scenes:scenes.map(s => ({name:s.name, layers:s.layers.filter(l => !MEDIA.includes(l.type)).map(l => ({...l, img:null}))}))})); } catch (_) {} }, 400);
+  saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ratio, cur, uid, scenes:scenes.map(s => ({name:s.name, layers:s.layers.filter(l => !l.pin && !MEDIA.includes(l.type)).map(l => ({...l, img:null}))}))})); } catch (_) {} }, 400);
 }
 try {
   const d = JSON.parse(localStorage.getItem(KEY));
