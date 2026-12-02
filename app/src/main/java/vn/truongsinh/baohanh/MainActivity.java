@@ -3,6 +3,11 @@ package vn.truongsinh.baohanh;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -103,6 +108,13 @@ public class MainActivity extends Activity {
                 });
             }
             @JavascriptInterface
+            public void share(String json) {
+                runOnUiThread(() -> {
+                    try { sharePdf(new JSONObject(json)); }
+                    catch (Exception e) { toast("Không gửi được file PDF"); }
+                });
+            }
+            @JavascriptInterface
             public void print() {
                 runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
                         .print("Phieu bao hanh", web.createPrintDocumentAdapter("phieu"),
@@ -184,6 +196,23 @@ public class MainActivity extends Activity {
         text.draw(c);
         c.restore();
         return y + text.getHeight();
+    }
+
+    private void sharePdf(JSONObject data) throws Exception {
+        File dir = new File(getCacheDir(), "phieu");
+        dir.mkdirs();
+        File file = new File(dir, data.getString("file").replaceAll("[^A-Za-z0-9._-]", "_"));
+        try (OutputStream out = new FileOutputStream(file)) { out.write(makePdf(data)); }
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", file);
+        Intent send = new Intent(Intent.ACTION_SEND).setType("application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri("", uri));
+        try {
+            startActivity(new Intent(send).setPackage("com.zing.zalo"));
+        } catch (ActivityNotFoundException e) {
+            toast("Máy chưa có Zalo, hãy chọn ứng dụng khác");
+            startActivity(Intent.createChooser(send, "Gửi phiếu bảo hành"));
+        }
     }
 
     private void toast(String text) {
