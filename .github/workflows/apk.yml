@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,3 +14,9 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: bao-hanh-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - name: Publish direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk BaoHanh.apk
+          gh release create baohanh-v1 BaoHanh.apk --target "$GITHUB_SHA" --prerelease --title "Bao Hanh - ban cai thu" --notes "APK cai thu app bao hanh (khong phai S-Music)."
