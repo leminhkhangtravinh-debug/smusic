@@ -1,6 +1,10 @@
 package vn.truongsinh.baohanh;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.pm.PackageManager;
+import android.provider.Settings;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -42,9 +46,10 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void scan() {
-                runOnUiThread(() -> new IntentIntegrator(MainActivity.this)
-                        .setPrompt("Đưa mã vào khung").setBeepEnabled(true)
-                        .setOrientationLocked(false).initiateScan());
+                runOnUiThread(() -> {
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startScan();
+                    else requestPermissions(new String[]{Manifest.permission.CAMERA}, 2);
+                });
             }
             @JavascriptInterface
             public void print() {
@@ -54,6 +59,22 @@ public class MainActivity extends Activity {
         }, "AndroidApp");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void startScan() {
+        new IntentIntegrator(this).setPrompt("Đưa mã vào khung").setBeepEnabled(true)
+                .setOrientationLocked(false).initiateScan();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        if (req != 2) return;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) { startScan(); return; }
+        new AlertDialog.Builder(this)
+                .setMessage("App chưa được cấp quyền Camera. Mở Cài đặt, chọn Quyền, rồi bật Camera.")
+                .setPositiveButton("Mở Cài đặt", (d, w) -> startActivity(new Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))))
+                .setNegativeButton("Đóng", null).show();
     }
 
     @Override
