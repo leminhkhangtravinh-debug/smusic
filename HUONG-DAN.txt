@@ -1,0 +1,12 @@
+CÁCH 1 - GitHub (không cần cài gì)
+1. Tạo repository mới (nên để Private) trên github.com.
+2. Giải nén, tải toàn bộ nội dung bên trong thư mục lên repository.
+   Thư mục .github bị ẩn trên một số máy. Nếu thiếu: Add file > Create new file,
+   đặt tên .github/workflows/apk.yml rồi dán nội dung file đó vào.
+3. Mở tab Actions > Build APK, chờ chạy xong (dấu xanh).
+4. Tải mục "bao-hanh-apk" ở cuối trang, giải nén được app-debug.apk.
+
+CÁCH 2 - Android Studio
+Mở thư mục project, chờ đồng bộ, chọn Build > Build APK(s).
+
+Đây là APK debug để cài thử, chưa dùng để đưa lên Google Play.

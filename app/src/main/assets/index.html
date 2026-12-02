@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảo hành điện tử</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Roboto,sans-serif;background:#eef3fb;color:#14213d}
+main{max-width:420px;margin:auto;padding:16px}
+header{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+#logo{width:64px;height:64px;border-radius:14px;border:2px dashed #8aa;display:grid;place-items:center;font-size:11px;overflow:hidden;background:#fff;text-align:center}
+#logo img{width:100%;height:100%;object-fit:contain}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px #0001}
+input,button{width:100%;padding:13px;border-radius:12px;border:1px solid #ccd5e3;font-size:16px;margin-top:8px}
+button{background:#0b57d0;color:#fff;border:0;font-weight:600}
+button.alt{background:#e7efff;color:#0b57d0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eef}
+.row b{text-align:right}h2{margin:0 0 6px;font-size:18px}small{color:#667}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.grid button{min-height:64px}.grid4 button{font-size:12px;padding:8px 2px;background:#f2f6ff;color:#14213d}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -2px 10px #0001}nav button{background:none;color:#0b57d0;font-size:11px;margin:0;border-radius:0;padding:8px 0}main{padding-bottom:90px}select{width:100%;padding:13px;margin-top:8px;border-radius:12px;font-size:16px}
+@media print{nav,#view button{display:none}}
+</style></head><body><main>
+<header>
+<label id="logo">Chạm để gắn logo<input id="file" type="file" accept="image/*" hidden></label>
+<div><h2 id="name" contenteditable>Tên siêu thị</h2><small>Bảo hành điện tử · By Trường Sinh · Bản demo</small></div>
+</header>
+<div id="view"></div>
+</main><nav id="nav"></nav>
+<script>
+const data=[{code:"BH-DEMO-001",phone:"0900000000",customer:"Khách Mẫu",product:"Máy lạnh mẫu 1.5HP",serial:"SN-DEMO-123",start:"2026-06-20",parts:[["Máy nén",24],["Linh kiện điện tử",24],["Phụ kiện",12],["Nhân công",12]]}];
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleDateString("vi-VN");
+const end=(s,m)=>{const d=new Date(s+"T00:00");d.setMonth(d.getMonth()+m);return d};
+const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+const services=["Loa kéo","Bếp điện","Máy lạnh","Tivi LED","Máy giặt","Tủ lạnh","Lọc nước","Khác"];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let orders=load("orders",[]),me=load("me",{name:"",phone:"",hotline:""});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const page=h=>{$("view").innerHTML=h;scrollTo(0,0)};
+const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
+function home(){page(`<div class="card"><h2>Xin chào ${esc(me.name)}</h2><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid"><button data-a="book">📅 Đặt lịch</button><button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="quote">💰 Báo giá</button></div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${services.map(x=>`<button data-s="${x}">🔧<br>${x}</button>`).join("")}</div></div>`);
+on("[data-a]",e=>({book:()=>form("Đặt lịch"),quote:()=>form("Báo giá"),look,sos})[e.dataset.a]());
+on("[data-s]",e=>form("Đặt lịch",e.dataset.s));
+$("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!el.dataset.s.toLowerCase().includes($("s").value.toLowerCase()))}
+function sos(){if(me.hotline)location.href="tel:"+me.hotline;else{alert("Nhập số hotline trong mục Tài khoản trước");account()}}
+function form(type,sv){page(`<div class="card"><h2>${type}</h2><select id="sv">${services.map(x=>`<option ${x===sv?"selected":""}>${x}</option>`).join("")}</select><input id="p" type="tel" placeholder="Số điện thoại" value="${esc(me.phone)}"><input id="ad" placeholder="Địa chỉ"><input id="t" type="datetime-local"><input id="n" placeholder="Mô tả lỗi"><button id="ok">Lưu yêu cầu</button><small>Bản demo: chỉ lưu trên máy này, chưa gửi đi.</small></div>`);
+$("ok").onclick=()=>{if(!$("p").value||!$("ad").value)return alert("Nhập số điện thoại và địa chỉ");orders.unshift({type,sv:$("sv").value,phone:$("p").value,addr:$("ad").value,time:$("t").value,note:$("n").value,status:"Đã lưu"});save("orders",orders);list()}}
+function list(past){const items=orders.map((o,i)=>[o,i]).filter(([o])=>(o.status!=="Đã lưu")===!!past);page(`<div class="card"><h2>${past?"Lịch sử":"Đơn máy"}</h2>${items.map(([o,i])=>`${row(esc(o.type+" · "+o.sv),o.status)}<small>${esc(o.phone)} · ${esc(o.addr)} ${esc(o.time.replace("T"," "))} ${esc(o.note)}</small>${past?"":`<button data-done="${i}">Hoàn thành</button><button class="alt" data-cancel="${i}">Huỷ</button>`}`).join("")||"<small>Chưa có đơn nào</small>"}</div>`);
+const set=(i,v)=>{orders[i].status=v;save("orders",orders);list()};on("[data-done]",e=>set(e.dataset.done,"Hoàn thành"));on("[data-cancel]",e=>set(e.dataset.cancel,"Đã huỷ"))}
+function devices(){page(`<div class="card"><h2>Thiết bị</h2>${data.map((r,i)=>`<button class="alt" data-d="${i}">${r.product}</button>`).join("")}</div>`);on("[data-d]",e=>ticket(data[e.dataset.d]))}
+function account(){page(`<div class="card"><h2>Tài khoản</h2><input id="an" placeholder="Họ tên" value="${esc(me.name)}"><input id="ap" type="tel" placeholder="Số điện thoại" value="${esc(me.phone)}"><input id="ah" type="tel" placeholder="Số hotline hỗ trợ" value="${esc(me.hotline)}"><button id="sv">Lưu</button></div>`);$("sv").onclick=()=>{me={name:$("an").value,phone:$("ap").value,hotline:$("ah").value};save("me",me);home()}}
+function look(){let mode="phone";page(`<div class="card"><h2>Tra cứu bảo hành</h2><div class="grid"><button data-m="phone">Số điện thoại</button><button class="alt" data-m="code">Mã phiếu</button></div><input id="q" placeholder="Nhập số điện thoại"><button id="go">Tra cứu ngay</button><small>Dữ liệu thử: 0900000000 hoặc BH-DEMO-001</small></div>`);
+on("[data-m]",e=>{mode=e.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.className=x===e?"":"alt");$("q").placeholder=mode==="phone"?"Nhập số điện thoại":"Nhập mã phiếu"});
+$("go").onclick=()=>{const q=$("q").value.replace(/\s/g,"").toUpperCase();const r=data.find(x=>x[mode]===q);r?ticket(r):alert("Không tìm thấy phiếu")}}
+function ticket(r){$("view").innerHTML=`<div class="card"><h2>Phiếu bảo hành (mẫu)</h2>${row("Mã phiếu",r.code)}${row("Khách hàng",r.customer)}${row("Số điện thoại",r.phone)}${row("Sản phẩm",r.product)}${row("Số seri",r.serial)}${row("Ngày kích hoạt",fmt(new Date(r.start+"T00:00")))}<button id="d">Xem thời hạn & hạng mục</button><button class="alt" id="pr">Lưu / in phiếu</button><button class="alt" id="b">Quay lại</button></div>`;
+$("pr").onclick=()=>window.AndroidApp?AndroidApp.print():print();$("d").onclick=()=>detail(r);$("b").onclick=look}
+function detail(r){$("view").innerHTML=`<div class="card"><h2>Chi tiết bảo hành</h2>${r.parts.map(([n,m])=>{const e=end(r.start,m),left=Math.ceil((e-new Date())/864e5);return row(n,`${left>0?"Còn "+left+" ngày":"Hết hạn"}<br><small>đến ${fmt(e)}</small>`)}).join("")}<button id="h">Liên hệ hỗ trợ</button><button class="alt" id="b">Quay lại</button></div>`;
+$("h").onclick=sos;$("b").onclick=()=>ticket(r)}
+const show=src=>{const i=new Image();i.src=src;$("logo").querySelector("img")?.remove();$("logo").childNodes[0].textContent="";$("logo").prepend(i)};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{show(rd.result);try{localStorage.setItem("logo",rd.result)}catch{}};rd.readAsDataURL(f)};
+$("name").oninput=()=>{try{localStorage.setItem("name",$("name").textContent)}catch{}};
+try{const l=localStorage.getItem("logo"),n=localStorage.getItem("name");if(l)show(l);if(n)$("name").textContent=n}catch{}
+const tabs=[["🏠","Trang chủ",home],["📱","Thiết bị",devices],["🧾","Đơn máy",()=>list()],["🕘","Lịch sử",()=>list(true)],["👤","Tài khoản",account]];
+$("nav").innerHTML=tabs.map((t,i)=>`<button data-t="${i}">${t[0]}<br>${t[1]}</button>`).join("");
+on("[data-t]",e=>tabs[e.dataset.t][2]());
+home();
+</script></body></html>
