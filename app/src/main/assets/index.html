@@ -17,7 +17,8 @@ button.alt{background:#e7efff;color:#0b57d0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.grid button{min-height:64px}.grid4 button{font-size:12px;padding:8px 2px;background:#f2f6ff;color:#14213d}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -2px 10px #0001}nav button{background:none;color:#0b57d0;font-size:11px;margin:0;border-radius:0;padding:8px 0}main{padding-bottom:90px}select{width:100%;padding:13px;margin-top:8px;border-radius:12px;font-size:16px}
 textarea{width:100%;padding:13px;margin-top:8px;border-radius:12px;font-size:16px;border:1px solid #ccd5e3}.line{display:flex;gap:6px}.line button{width:auto}.sign{display:none}
-@media print{nav,#view button{display:none}.card{box-shadow:none}.sign{display:flex;justify-content:space-between;padding:24px 8px 70px}}
+.big{font-size:44px;font-weight:700;color:#16a34a}.item{text-align:left;background:#f2f6ff;color:#14213d;border-left:6px solid #94a3b8}.item.ok{background:#dcfce7;border-color:#16a34a}.item.soon{background:#fee2e2;border-color:#dc2626;color:#991b1b}.good{color:#16a34a}.bad{color:#dc2626}.qr{text-align:center;margin-top:10px}.qr img{width:180px;height:180px;display:block;margin:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #e5eaf2;padding:6px 3px;text-align:left;vertical-align:top;word-break:break-word}
+@media print{nav,#view button,.noprint{display:none}.card{box-shadow:none}.sign{display:flex;justify-content:space-between;padding:24px 8px 70px}}
 </style></head><body><main>
 <header>
 <label id="logo">Chạm để gắn logo<input id="file" type="file" accept="image/*" hidden></label>
@@ -73,9 +74,17 @@ function warranty(){page(`<div class="card" id="wm" style="text-align:center"><i
 const box=$("wm");
 const found=raw=>{if(!box.isConnected||!raw)return;const q=raw.replace(/\s/g,"").toUpperCase();const list=mine(tickets).filter(t=>t.serial===raw||t.code===q||t.phone===q);$("code").value=raw;
 $("res").innerHTML=list.map((t,i)=>`<button class="alt" data-w="${i}">Xem phiếu ${esc(t.code)} · ${esc(t.product)}</button>`).join("")||`<small>Chưa có phiếu cho mã này</small>${staff()?'<button id="make">Tạo phiếu BH với mã này</button>':""}`;
-on("[data-w]",e=>ticket(list[e.dataset.w]));if($("make"))$("make").onclick=()=>{newTicket();const box=$("se");const p=bySku(raw);if(p){$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat)}else box.value=raw}};
+on("[data-w]",e=>ticket(list[e.dataset.w]));if($("make"))$("make").onclick=()=>{newTicket();const box=$("se");const p=bySku(raw);if(p){$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat);if(monthsOf(p))$("mo").value=monthsOf(p)}else box.value=raw}};
 $("live").onclick=()=>scan(found);$("photo").onclick=()=>scanPhoto(found);$("find").onclick=()=>found($("code").value.trim())}
-function onScan(c){const fn=scanned;scanned=null;if(fn&&$("view"))fn(String(c).trim())}
+function onScan(c){const fn=scanned;scanned=null;const text=String(c).trim();
+if(text.startsWith("S-BAOHANH")){const code=(text.split("\n")[1]||"").replace("Mã phiếu: ","").trim(),t=mine(tickets).find(x=>x.code===code);if(t)return ticket(t);
+return page(`<div class="card"><h2>Thông tin trên mã QR</h2>${text.split("\n").slice(1).map(l=>`<div class="row"><span>${esc(l)}</span></div>`).join("")}<small>Máy này không có dữ liệu phiếu. Thông tin trên lấy từ mã QR, cần đối chiếu với cửa hàng.</small></div>`)}
+if(fn&&$("view"))fn(text)}
+const qrText=t=>["S-BAOHANH","Mã phiếu: "+t.code,"Sản phẩm: "+t.product,"SKU: "+(t.sku||"—"),"Model: "+(t.model||"—"),"Số seri: "+(t.serial||"—"),"Thời hạn: "+t.months+" tháng","Kích hoạt: "+(t.start?fmt(date(t.start)):"chưa"),"Hết hạn: "+(t.start?fmt(end(t.start,t.months)):"—")].join("\n");
+const qrBlock=t=>{const src=window.AndroidApp?AndroidApp.qr(qrText(t)):"";return src?`<div class="qr"><img src="${src}" alt="Mã QR phiếu bảo hành"><small>Mang phiếu này đến cửa hàng và quét mã để tra cứu</small></div>`:""};
+const addDays=n=>{const d=date(today());d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const savePdf=t=>{if(!window.AndroidApp)return print();const rows=[["Mã phiếu",t.code],["Khách hàng",t.customer],["Số điện thoại",t.phone],["Địa chỉ",t.addr||"—"],["Sản phẩm",t.product],["Danh mục",t.cat],["Mã SKU",t.sku||"—"],["Model",t.model||"—"],["Số seri",t.serial||"—"],["Thời hạn",t.months+" tháng"],["Ngày kích hoạt",t.start?fmt(date(t.start)):"—"],["Hết hạn",t.start?fmt(end(t.start,t.months)):"—"],["Nhân viên nhận BH",t.staffName||"—"]];
+AndroidApp.pdf(JSON.stringify({file:t.code+".pdf",shop:$("name").textContent,rows,qr:qrText(t)}))};
 let products=load("products",[]);
 const search=q=>{const words=plain(q).split(/\s+/).filter(Boolean);return words.length?products.filter(p=>{const t=plain(p.name+" "+p.sku+" "+p.seller+" "+(p.model||""));return words.every(w=>t.includes(w))}).slice(0,8):[]};
 const key=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -90,19 +99,19 @@ const sheet=Object.keys(zip).filter(n=>/^xl\/worksheets\/[^/]+\.xml$/.test(n)).s
 const rows=all(await xml(sheet),"row").map(r=>{const cells={};all(r,"c").forEach(c=>{const col=(c.getAttribute("r")||"").replace(/\d/g,""),type=c.getAttribute("t"),val=c.getElementsByTagName("v")[0];
 cells[col]=type==="s"?shared[+val?.textContent]||"":type==="inlineStr"?all(c,"t").map(t=>t.textContent).join(""):val?.textContent||""});return cells});
 const head=rows.shift()||{},col=(...names)=>Object.keys(head).find(k=>names.includes(plain(head[k]).trim()));
-const f={name:col("ten san pham","sku name"),cat:col("danh muc"),sku:col("teko sku","ma sku","sku"),seller:col("seller sku"),model:col("model")};
+const f={name:col("ten san pham","sku name"),cat:col("danh muc"),sku:col("teko sku","ma sku","sku"),seller:col("seller sku"),model:col("model"),months:col("thoi han bh")};
 if(!f.name||!f.cat)throw 0;return rows.map(r=>Object.fromEntries(Object.entries(f).map(([k,c])=>[k,String(r[c]||"").trim()])))}
 async function importProducts(file){let list;try{const raw=/\.xlsx$/i.test(file.name)||new Uint8Array(await file.slice(0,2).arrayBuffer()).join()==="80,75"?await readXlsx(await file.arrayBuffer()):JSON.parse(await file.text());
-list=raw.filter(p=>p&&p.name&&p.cat).map(p=>({name:String(p.name),cat:String(p.cat),sku:String(p.sku||""),seller:String(p.seller||""),model:String(p.model||"")}))}catch{list=[]}
+list=raw.filter(p=>p&&p.name&&p.cat).map(p=>({name:String(p.name),cat:String(p.cat),sku:String(p.sku||""),seller:String(p.seller||""),model:String(p.model||""),months:String(parseInt(p.months,10)||"")}))}catch{list=[]}
 if(!list.length)return alert("Không đọc được. Chọn San-pham-dien.xlsx hoặc san-pham-dien.txt (cần cột Tên sản phẩm và Danh mục)");
 try{localStorage.setItem("products",JSON.stringify(list))}catch{return alert("Không đủ bộ nhớ để lưu danh sách")}
 products=list;list.forEach(p=>addCat(p.cat));alert("Đã nhập "+list.length+" sản phẩm");manage()}
-function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm (gõ để tìm)"><div id="sug"></div><input id="sk" placeholder="Mã SKU"><input id="md" placeholder="Model"><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button></div>`);
+function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm (gõ để tìm)"><div id="sug"></div><input id="sk" placeholder="Mã SKU"><input id="md" placeholder="Model"><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><input id="nv" placeholder="Tên nhân viên nhận bảo hành" value="${esc(load("lastStaff",me().name==="Nhân viên"?"":me().name))}"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button></div>`);
 let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;const p=bySku(c);if(p){choose(p);if([p.sku,p.seller,p.model].some(x=>key(x)===key(c))){alert("Đã nhận diện sản phẩm. Nhập thêm số seri nếu có");return}}box.value=c;if(tickets.some(t=>t.serial===c))alert("Mã này đã có phiếu bảo hành")});$("ca").onchange=()=>picked=true;
-const choose=p=>{$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat);picked=true;$("sug").innerHTML=""};
+const choose=p=>{$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat);picked=true;$("sug").innerHTML="";if(monthsOf(p))$("mo").value=monthsOf(p)};
 $("pr").oninput=()=>{const hits=search($("pr").value);$("sug").innerHTML=hits.map((p,i)=>`<button class="alt" data-p="${i}">${esc(p.name)}<br><small>SKU ${esc(p.sku)}${p.model?" · Model "+esc(p.model):""}</small></button>`).join("");on("[data-p]",e=>choose(hits[e.dataset.p]));if(picked)return;const c=classify($("pr").value);$("ca").innerHTML=options(c)+(cats.includes(c)?"":`<option selected>${esc(c)}</option>`)};
-const store=printNow=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph").value),product:$("pr").value.trim(),cat:$("ca").value,sku:$("sk").value.trim(),model:$("md").value.trim(),serial:$("se").value.trim(),months:parseInt($("mo").value,10),addr:$("ad").value.trim(),start:""};
-if(!t.customer||!t.phone||!t.product||!(t.months>0))return alert("Nhập đủ tên khách, số điện thoại, sản phẩm và số tháng");
+const store=printNow=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph").value),product:$("pr").value.trim(),cat:$("ca").value,sku:$("sk").value.trim(),model:$("md").value.trim(),serial:$("se").value.trim(),months:parseInt($("mo").value,10),addr:$("ad").value.trim(),staffName:$("nv").value.trim(),created:today(),start:""};
+if(!t.customer||!t.phone||!t.product||!(t.months>0)||!t.staffName)return alert("Nhập đủ tên khách, số điện thoại, sản phẩm, số tháng và tên nhân viên");save("lastStaff",t.staffName);
 let n=tickets.length+1;do{t.code="BH-"+today().replace(/-/g,"")+"-"+String(n++).padStart(3,"0")}while(tickets.some(x=>x.code===t.code));
 if(t.serial&&tickets.some(x=>x.serial===t.serial)&&!confirm("Mã sản phẩm này đã có phiếu. Vẫn tạo thêm?"))return;
 addCat(t.cat);tickets.unshift(t);save("tickets",tickets);ticket(t);if(printNow)setTimeout(printTicket,300)};
@@ -110,11 +119,12 @@ $("ok").onclick=()=>store(false);$("okp").onclick=()=>store(true)}
 const printTicket=()=>window.AndroidApp?AndroidApp.print():print();
 
 const state=t=>{if(!t.start)return "Chưa kích hoạt";const left=Math.ceil((end(t.start,t.months)-date(today()))/864e5);return left>0?"Còn "+left+" ngày":"Hết hạn"};
-function ticket(t){page(`<div class="card"><h2>Phiếu bảo hành</h2><small>${esc($("name").textContent)}</small>${row("Mã phiếu",esc(t.code))}${row("Khách hàng",esc(t.customer))}${row("Số điện thoại",esc(t.phone))}${row("Địa chỉ",esc(t.addr||"—"))}${row("Sản phẩm",esc(t.product))}${row("Danh mục",esc(t.cat))}${row("Mã SKU",esc(t.sku||"—"))}${row("Model",esc(t.model||"—"))}${row("Số seri",esc(t.serial||"—"))}${row("Thời hạn",t.months+" tháng")}${row("Ngày kích hoạt",t.start?fmt(date(t.start)):"—")}${row("Hết hạn",t.start?fmt(end(t.start,t.months)):"—")}${row("Tình trạng",state(t))}<div class="sign"><span>Khách hàng ký</span><span>Cửa hàng ký</span></div>
-${t.start?(state(t)==="Hết hạn"?"":`<button id="claim">Yêu cầu bảo hành</button>`):`<button id="act">Kích hoạt bảo hành</button>`}<button class="alt" id="print">In phiếu</button><button class="alt" id="help">Liên hệ hỗ trợ</button><button class="alt" id="b">Quay lại</button></div>`);
+function ticket(t){page(`<div class="card"><h2>Phiếu bảo hành</h2><small>${esc($("name").textContent)}</small>${row("Mã phiếu",esc(t.code))}${row("Khách hàng",esc(t.customer))}${row("Số điện thoại",esc(t.phone))}${row("Địa chỉ",esc(t.addr||"—"))}${row("Sản phẩm",esc(t.product))}${row("Danh mục",esc(t.cat))}${row("Mã SKU",esc(t.sku||"—"))}${row("Model",esc(t.model||"—"))}${row("Số seri",esc(t.serial||"—"))}${row("Thời hạn",t.months+" tháng")}${row("Ngày kích hoạt",t.start?fmt(date(t.start)):"—")}${row("Hết hạn",t.start?fmt(end(t.start,t.months)):"—")}${row("Nhân viên nhận BH",esc(t.staffName||"—"))}${row("Tình trạng",state(t))}${qrBlock(t)}<div class="sign"><span>Khách hàng ký</span><span>Cửa hàng ký</span></div>
+${t.start?(state(t)==="Hết hạn"?"":`<div class="noprint"><small>Ngày hẹn trả khách</small><input id="due" type="date" value="${addDays(7)}"></div><button id="claim">Yêu cầu bảo hành</button>`):`<button id="act">Kích hoạt bảo hành</button>`}<button class="alt" id="print">In phiếu</button><button class="alt" id="pdf">Lưu file PDF</button><button class="alt" id="help">Liên hệ hỗ trợ</button><button class="alt" id="b">Quay lại</button></div>`);
 if($("act"))$("act").onclick=()=>{if(!confirm("Kích hoạt bảo hành từ hôm nay?"))return;t.start=today();save("tickets",tickets);ticket(t)};
-if($("claim"))$("claim").onclick=()=>{if(orders.some(o=>o.code===t.code&&o.status==="Chờ xử lý"))return alert("Phiếu này đã có yêu cầu đang chờ");orders.unshift({type:"Nhận bảo hành",sv:t.cat,code:t.code,phone:t.phone,addr:t.addr||"",time:"",note:t.product,status:"Chờ xử lý"});save("orders",orders);list()};
-$("print").onclick=printTicket;$("help").onclick=sos;$("b").onclick=devices}
+if($("claim"))$("claim").onclick=()=>{if(orders.some(o=>o.code===t.code&&o.status==="Chờ xử lý"))return alert("Phiếu này đã có yêu cầu đang chờ");if(!$("due").value)return alert("Chọn ngày hẹn trả");orders.unshift({type:"Nhận bảo hành",due:$("due").value,sv:t.cat,code:t.code,phone:t.phone,addr:t.addr||"",time:"",note:t.product,status:"Chờ xử lý"});save("orders",orders);report()};
+$("print").onclick=printTicket;$("help").onclick=sos;$("b").onclick=()=>devices();
+$("pdf").onclick=()=>savePdf(t)}
 
 function look(){page(`<div class="card"><h2>Tra cứu bảo hành</h2><input id="q" placeholder="Số điện thoại, mã phiếu hoặc mã sản phẩm"><button class="alt" id="qr">📷 Quét mã</button><button id="go">Tra cứu ngay</button><div id="out"></div></div>`);
 const box=$("q");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;box.value=c;$("go").click()});
@@ -122,10 +132,34 @@ $("go").onclick=()=>{const raw=$("q").value.trim(),q=$("q").value.replace(/\s/g,
 
 function sos(){if(hotline)location.href="tel:"+hotline;else{alert("Nhập số hotline trong mục Tài khoản trước");account()}}
 function form(type,sv){page(`<div class="card"><h2>${type}</h2><select id="sv">${options(sv)}</select><input id="p" type="tel" placeholder="Số điện thoại" value="${esc(me().phone)}"><input id="ad" placeholder="Địa chỉ"><input id="t" type="datetime-local"><input id="n" placeholder="Mô tả lỗi"><button id="ok">Lưu yêu cầu</button><small>Chỉ lưu trên máy này, chưa gửi đi.</small></div>`);
-$("ok").onclick=()=>{if(!$("p").value||!$("ad").value)return alert("Nhập số điện thoại và địa chỉ");orders.unshift({type,sv:$("sv").value,phone:$("p").value,addr:$("ad").value,time:$("t").value,note:$("n").value,status:"Chờ xử lý"});save("orders",orders);list()}}
-function list(past){const items=mine(orders).filter(o=>(o.status!=="Chờ xử lý")===!!past);page(`<div class="card"><h2>${past?"Lịch sử":"Đơn máy"}</h2>${items.map((o,i)=>`${row(esc(o.type+" · "+o.sv),o.status)}<small>${esc([o.code,o.phone,o.addr,o.time.replace("T"," "),o.note].filter(Boolean).join(" · "))}</small>${past?"":`${staff()?`<button data-done="${i}">Hoàn thành</button>`:""}<button class="alt" data-cancel="${i}">Huỷ</button>`}`).join("")||"<small>Chưa có đơn nào</small>"}</div>`);
-const set=(i,v)=>{items[i].status=v;save("orders",orders);list()};on("[data-done]",e=>set(e.dataset.done,"Hoàn thành"));on("[data-cancel]",e=>set(e.dataset.cancel,"Đã huỷ"))}
-function devices(){const items=mine(tickets);page(`<div class="card"><h2>${staff()?"Tất cả phiếu":"Thiết bị của tôi"}</h2>${items.map((t,i)=>`<button class="alt" data-d="${i}">${esc(t.product)}<br><small>${esc(t.code)} · ${state(t)}</small></button>`).join("")||"<small>Chưa có phiếu nào</small>"}</div>`);on("[data-d]",e=>ticket(items[e.dataset.d]))}
+$("ok").onclick=()=>{if(!$("p").value||!$("ad").value)return alert("Nhập số điện thoại và địa chỉ");orders.unshift({type,sv:$("sv").value,phone:$("p").value,addr:$("ad").value,time:$("t").value,note:$("n").value,status:"Chờ xử lý"});save("orders",orders);report()}}
+const daysLeft=t=>Math.ceil((end(t.start,t.months)-date(today()))/864e5);
+const level=t=>!t.start?"none":daysLeft(t)<=0?"old":daysLeft(t)<=90?"soon":"ok";
+function devices(filter="active"){const all=mine(tickets),count=k=>all.filter(t=>level(t)===k).length;
+const items=all.filter(t=>filter==="active"?["ok","soon"].includes(level(t)):level(t)===filter).sort((a,b)=>a.start&&b.start?daysLeft(a)-daysLeft(b):0);
+page(`<div class="card"><h2>Danh sách BH</h2><div class="big">${count("ok")+count("soon")}</div><small>phiếu đang trong thời hạn bảo hành</small><div class="grid">${[["active","Đang BH",count("ok")+count("soon")],["soon","Sắp hết (≤90 ngày)",count("soon")],["none","Chưa kích hoạt",count("none")],["old","Hết hạn",count("old")]].map(([k,n,c])=>`<button class="${k===filter?"":"alt"}" data-l="${k}">${n}: ${c}</button>`).join("")}</div></div>
+<div class="card">${items.map((t,i)=>`<button class="item ${level(t)}" data-d="${i}">${esc(t.product)}<br><small>${esc(t.code)} · ${esc(t.customer)} · ${state(t)}</small></button>`).join("")||"<small>Không có phiếu nào</small>"}</div>`);
+on("[data-d]",e=>ticket(items[e.dataset.d]));on("[data-l]",e=>devices(e.dataset.l))}
+function report(){const now=today(),y=now.slice(0,4),m=now.slice(0,7),quarter=d=>Math.floor((+d.slice(5,7)-1)/3);
+const all=mine(tickets),made=f=>all.filter(t=>t.created&&f(t.created)).length;
+const claims=mine(orders).filter(o=>o.type==="Nhận bảo hành"&&o.status!=="Đã huỷ"),done=claims.filter(o=>o.status==="Hoàn thành"&&o.due&&o.done),waiting=claims.filter(o=>o.status==="Chờ xử lý");
+const items=mine(orders);
+page(`<div class="card"><h2>Báo cáo phiếu bảo hành</h2>${row("Trong tháng "+(+now.slice(5,7))+"/"+y,made(d=>d.startsWith(m)))}${row("Quý "+(quarter(now)+1)+"/"+y,made(d=>d.startsWith(y)&&quarter(d)===quarter(now)))}${row("Năm "+y,made(d=>d.startsWith(y)))}${row("Tổng số phiếu",all.length)}</div>
+<div class="card"><h2>Đơn bảo hành</h2>${row("Đã trả khách đúng hạn",`<span class="good">${done.filter(o=>o.done<=o.due).length}</span>`)}${row("Đã trả nhưng trễ hạn",`<span class="bad">${done.filter(o=>o.done>o.due).length}</span>`)}${row("Chưa trả, đã quá hạn",`<span class="bad">${waiting.filter(o=>o.due&&o.due<now).length}</span>`)}${row("Đang xử lý",waiting.length)}</div>
+<div class="card"><h2>Danh sách đơn</h2>${items.map((o,i)=>`${row(esc(o.type+" · "+o.sv),o.status)}<small>${esc([o.code,o.phone,o.addr,(o.time||"").replace("T"," "),o.note,o.due&&"Hẹn trả "+fmt(date(o.due)),o.done&&"Đã trả "+fmt(date(o.done))].filter(Boolean).join(" · "))}</small>${o.status!=="Chờ xử lý"?"":`${staff()?`<button data-done="${i}">Đã trả khách</button>`:""}<button class="alt" data-cancel="${i}">Huỷ</button>`}`).join("")||"<small>Chưa có đơn nào</small>"}</div>`);
+const set=(i,v)=>{items[i].status=v;if(v==="Hoàn thành")items[i].done=today();save("orders",orders);report()};on("[data-done]",e=>set(e.dataset.done,"Hoàn thành"));on("[data-cancel]",e=>{if(confirm("Huỷ đơn này?"))set(e.dataset.cancel,"Đã huỷ")})}
+let catMonths=load("catMonths",{});
+const monthsOf=p=>+p.months||+catMonths[p.cat]||0;
+function catalog(){let shown=50,q="",cat="";
+const groups=[...new Set(products.map(p=>p.cat))].sort();
+page(`<div class="card"><h2>Danh mục đồ điện</h2><select id="fc"><option value="">Tất cả loại (${products.length})</option>${groups.map(c=>`<option>${esc(c)}</option>`).join("")}</select><input id="fq" placeholder="Tìm tên, SKU, Model">${staff()?`<div class="line"><input id="cm" type="number" min="1" placeholder="Số tháng BH cho loại đang chọn"><button id="setm">Áp dụng</button></div><button class="alt" id="imports">Nhập danh sách từ file</button>`:""}</div><div class="card" id="tb"></div>`);
+const draw=()=>{const words=plain(q).split(/\s+/).filter(Boolean);const list=products.filter(p=>(!cat||p.cat===cat)&&words.every(w=>plain(p.name+" "+p.sku+" "+(p.model||"")).includes(w)));
+$("tb").innerHTML=list.length?`<table><tr><th>STT</th><th>SKU</th><th>Tên hàng</th><th>Thời hạn BH</th></tr>${list.slice(0,shown).map((p,i)=>`<tr data-r="${i}"><td>${i+1}</td><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${monthsOf(p)?monthsOf(p)+" tháng":"—"}</td></tr>`).join("")}</table>${list.length>shown?`<button class="alt" id="more">Xem thêm (${list.length-shown})</button>`:""}`:`<small>${products.length?"Không tìm thấy":"Chưa có sản phẩm. Bấm Nhập danh sách từ file."}</small>`;
+if($("more"))$("more").onclick=()=>{shown+=50;draw()};
+if(staff())on("[data-r]",e=>{const p=list[e.dataset.r],v=prompt("Số tháng bảo hành cho: "+p.name,monthsOf(p)||"");if(v===null)return;p.months=parseInt(v,10)>0?String(parseInt(v,10)):"";save("products",products);draw()})};
+$("fc").onchange=()=>{cat=$("fc").value;shown=50;draw()};$("fq").oninput=()=>{q=$("fq").value;shown=50;draw()};
+if(staff()){$("imports").onclick=manage;$("setm").onclick=()=>{const n=parseInt($("cm").value,10);if(!cat||!(n>0))return alert("Chọn một loại và nhập số tháng");catMonths[cat]=n;products.forEach(p=>{if(p.cat===cat)p.months=""});save("catMonths",catMonths);save("products",products);draw()}}
+draw()}
 function account(){page(`<div class="card"><h2>Tài khoản trên máy này</h2>${accounts.map((a,i)=>`<button class="${i===cur?"":"alt"}" data-u="${i}">${esc(a.name)} · ${a.role==="staff"?"Nhân viên":"Khách "+esc(a.phone)}</button>`).join("")}</div>
 <div class="card"><h2>Thêm tài khoản</h2><input id="an" placeholder="Họ tên"><input id="ap" type="tel" placeholder="Số điện thoại"><select id="ar"><option value="customer">Khách hàng</option><option value="staff">Nhân viên</option></select><button id="add">Thêm</button></div>
 <div class="card"><h2>Hotline hỗ trợ</h2><input id="ah" type="tel" value="${esc(hotline)}"><button id="sh">Lưu</button></div>`);
@@ -137,8 +171,14 @@ const show=src=>{const i=new Image();i.src=src;$("logo").querySelector("img")?.r
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{show(rd.result);save("logo2",rd.result)};rd.readAsDataURL(f)};
 $("name").oninput=()=>save("name2",$("name").textContent);
 {const l=load("logo2",null),n=load("name2",null);if(l)show(l);if(n)$("name").textContent=n}
-const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["📱","Thiết bị",devices],["🧾","Đơn máy",()=>list()],["🕘","Lịch sử",()=>list(true)],["👤","Tài khoản",account]];
+const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["📋","DS BH",()=>devices()],["📊","Báo cáo",report],["🗂️","Danh mục",catalog],["👤","Tài khoản",account]];
 $("nav").innerHTML=tabs.map((t,i)=>`<button data-t="${i}">${t[0]}<br>${t[1]}</button>`).join("");
 on("[data-t]",e=>tabs[e.dataset.t][2]());
 home();
 </script></body></html>
+<script>
+setTimeout(()=>{const t=tickets[0];t.start=today();ticket(t);
+console.log("T qr="+(document.querySelector(".qr img")?.naturalWidth||0));
+const roundtrip=AndroidApp.qr(qrText(t));console.log("T qrlen="+roundtrip.length);
+savePdf(t);console.log("T pdfcalled")},5000);
+</script>
