@@ -57,8 +57,10 @@ on("[data-a]",e=>({quote:()=>form("Báo giá"),look:warranty,sos,new:()=>newTick
 on("[data-s]",e=>staff()?newTicket(cats[e.dataset.s]):form("Báo giá",cats[e.dataset.s]));
 $("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!plain(cats[el.dataset.s]).includes(plain($("s").value)))}
 
-function manage(){page(`<div class="card"><h2>Danh mục dịch vụ</h2>${cats.map((c,i)=>`<div class="line"><input data-name="${i}" value="${esc(c)}" ${c==="Khác"?"disabled":""}>${c==="Khác"?"":`<button data-ren="${i}">Lưu</button><button class="alt" data-del="${i}">Xoá</button>`}</div>`).join("")}</div>
+function manage(){page(`<div class="card"><h2>Danh sách sản phẩm</h2><small>Đang có ${products.length} sản phẩm</small><input id="imp" type="file"><small>Chọn file san-pham-dien.json</small></div>
+<div class="card"><h2>Danh mục dịch vụ</h2>${cats.map((c,i)=>`<div class="line"><input data-name="${i}" value="${esc(c)}" ${c==="Khác"?"disabled":""}>${c==="Khác"?"":`<button data-ren="${i}">Lưu</button><button class="alt" data-del="${i}">Xoá</button>`}</div>`).join("")}</div>
 <div class="card"><h2>Thêm và tự phân loại</h2><textarea id="bulk" rows="5" placeholder="Mỗi dòng một tên đồ điện, ví dụ:&#10;Nồi cơm điện 1.8L&#10;Quạt đứng"></textarea><button id="auto">Tự lọc vào danh mục</button><div id="out"></div><input id="nc" placeholder="Tên danh mục mới"><button class="alt" id="add">Thêm thủ công</button></div>`);
+$("imp").onchange=e=>{if(e.target.files[0])importProducts(e.target.files[0])};
 on("[data-ren]",e=>{const i=+e.dataset.ren,old=cats[i],v=document.querySelector(`[data-name="${i}"]`).value.trim();if(!v||cats.some((x,j)=>j!==i&&plain(x)===plain(v)))return alert("Tên trống hoặc bị trùng");cats[i]=v;tickets.forEach(t=>{if(t.cat===old)t.cat=v});save("cats",cats);save("tickets",tickets);manage()});
 on("[data-del]",e=>{const old=cats[e.dataset.del];if(!confirm("Xoá danh mục "+old+"?"))return;cats.splice(e.dataset.del,1);tickets.forEach(t=>{if(t.cat===old)t.cat="Khác"});save("cats",cats);save("tickets",tickets);manage()});
 $("add").onclick=()=>{addCat($("nc").value.trim());manage()};
@@ -74,9 +76,17 @@ $("res").innerHTML=list.map((t,i)=>`<button class="alt" data-w="${i}">Xem phiế
 on("[data-w]",e=>ticket(list[e.dataset.w]));if($("make"))$("make").onclick=()=>{newTicket();$("se").value=raw}};
 $("live").onclick=()=>scan(found);$("photo").onclick=()=>scanPhoto(found);$("find").onclick=()=>found($("code").value.trim())}
 function onScan(c){const fn=scanned;scanned=null;if(fn&&$("view"))fn(String(c).trim())}
-function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm"><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button></div>`);
-let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;box.value=c;if(tickets.some(t=>t.serial===c))alert("Mã này đã có phiếu bảo hành")});$("ca").onchange=()=>picked=true;
-$("pr").oninput=()=>{if(picked)return;const c=classify($("pr").value);$("ca").innerHTML=options(c)+(cats.includes(c)?"":`<option selected>${esc(c)}</option>`)};
+let products=load("products",[]);
+const search=q=>{const words=plain(q).split(/\s+/).filter(Boolean);return words.length?products.filter(p=>{const t=plain(p.name+" "+p.sku+" "+p.seller);return words.every(w=>t.includes(w))}).slice(0,8):[]};
+const bySku=c=>products.find(p=>p.sku===c||p.seller===c);
+function importProducts(file){const rd=new FileReader();rd.onload=()=>{let list;try{list=JSON.parse(rd.result).filter(p=>p&&p.name&&p.cat).map(p=>({name:String(p.name),cat:String(p.cat),sku:String(p.sku||""),seller:String(p.seller||"")}))}catch{list=[]}
+if(!list.length)return alert("File không đúng. Chọn file san-pham-dien.json");
+try{localStorage.setItem("products",JSON.stringify(list))}catch{return alert("Không đủ bộ nhớ để lưu danh sách")}
+products=list;list.forEach(p=>addCat(p.cat));alert("Đã nhập "+list.length+" sản phẩm");manage()};rd.readAsText(file)}
+function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm (gõ để tìm)"><div id="sug"></div><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button></div>`);
+let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;box.value=c;const p=bySku(c);if(p)choose(p);if(tickets.some(t=>t.serial===c))alert("Mã này đã có phiếu bảo hành")});$("ca").onchange=()=>picked=true;
+const choose=p=>{$("pr").value=p.name;addCat(p.cat);$("ca").innerHTML=options(p.cat);picked=true;$("sug").innerHTML=""};
+$("pr").oninput=()=>{const hits=search($("pr").value);$("sug").innerHTML=hits.map((p,i)=>`<button class="alt" data-p="${i}">${esc(p.name)}</button>`).join("");on("[data-p]",e=>choose(hits[e.dataset.p]));if(picked)return;const c=classify($("pr").value);$("ca").innerHTML=options(c)+(cats.includes(c)?"":`<option selected>${esc(c)}</option>`)};
 const store=printNow=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph").value),product:$("pr").value.trim(),cat:$("ca").value,serial:$("se").value.trim(),months:parseInt($("mo").value,10),addr:$("ad").value.trim(),start:""};
 if(!t.customer||!t.phone||!t.product||!(t.months>0))return alert("Nhập đủ tên khách, số điện thoại, sản phẩm và số tháng");
 let n=tickets.length+1;do{t.code="BH-"+today().replace(/-/g,"")+"-"+String(n++).padStart(3,"0")}while(tickets.some(x=>x.code===t.code));
