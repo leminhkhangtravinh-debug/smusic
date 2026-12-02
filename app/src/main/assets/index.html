@@ -29,7 +29,7 @@ textarea{width:100%;padding:13px;margin-top:8px;border-radius:12px;font-size:16p
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(["tickets","orders","products","cats","catMonths","hotline"].includes(k))queueSync()};
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const pad=n=>String(n).padStart(2,"0");
@@ -105,14 +105,14 @@ async function importProducts(file){let list;try{const raw=/\.xlsx$/i.test(file.
 list=raw.filter(p=>p&&p.name&&p.cat).map(p=>({name:String(p.name),cat:String(p.cat),sku:String(p.sku||""),seller:String(p.seller||""),model:String(p.model||""),months:String(parseInt(p.months,10)||"")}))}catch{list=[]}
 if(!list.length)return alert("Không đọc được. Chọn San-pham-dien.xlsx hoặc san-pham-dien.txt (cần cột Tên sản phẩm và Danh mục)");
 try{localStorage.setItem("products",JSON.stringify(list))}catch{return alert("Không đủ bộ nhớ để lưu danh sách")}
-products=list;list.forEach(p=>addCat(p.cat));alert("Đã nhập "+list.length+" sản phẩm");manage()}
+products=list;queueSync();list.forEach(p=>addCat(p.cat));alert("Đã nhập "+list.length+" sản phẩm");manage()}
 function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm (gõ để tìm)"><div id="sug"></div><input id="sk" placeholder="Mã SKU"><input id="md" placeholder="Model"><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><input id="nv" placeholder="Tên nhân viên nhận bảo hành" value="${esc(load("lastStaff",me().name==="Nhân viên"?"":me().name))}"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button></div>`);
 let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;const p=bySku(c);if(p){choose(p);if([p.sku,p.seller,p.model].some(x=>key(x)===key(c))){alert("Đã nhận diện sản phẩm. Nhập thêm số seri nếu có");return}}box.value=c;if(tickets.some(t=>t.serial===c))alert("Mã này đã có phiếu bảo hành")});$("ca").onchange=()=>picked=true;
 const choose=p=>{$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat);picked=true;$("sug").innerHTML="";if(monthsOf(p))$("mo").value=monthsOf(p)};
 $("pr").oninput=()=>{const hits=search($("pr").value);$("sug").innerHTML=hits.map((p,i)=>`<button class="alt" data-p="${i}">${esc(p.name)}<br><small>SKU ${esc(p.sku)}${p.model?" · Model "+esc(p.model):""}</small></button>`).join("");on("[data-p]",e=>choose(hits[e.dataset.p]));if(picked)return;const c=classify($("pr").value);$("ca").innerHTML=options(c)+(cats.includes(c)?"":`<option selected>${esc(c)}</option>`)};
 const store=printNow=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph").value),product:$("pr").value.trim(),cat:$("ca").value,sku:$("sk").value.trim(),model:$("md").value.trim(),serial:$("se").value.trim(),months:parseInt($("mo").value,10),addr:$("ad").value.trim(),staffName:$("nv").value.trim(),created:today(),start:""};
 if(!t.customer||!t.phone||!t.product||!(t.months>0)||!t.staffName)return alert("Nhập đủ tên khách, số điện thoại, sản phẩm, số tháng và tên nhân viên");save("lastStaff",t.staffName);
-let n=tickets.length+1;do{t.code="BH-"+today().replace(/-/g,"")+"-"+String(n++).padStart(3,"0")}while(tickets.some(x=>x.code===t.code));
+do{t.code="BH-"+today().replace(/-/g,"")+"-"+newId().slice(-4).toUpperCase()}while(tickets.some(x=>x.code===t.code));
 if(t.serial&&tickets.some(x=>x.serial===t.serial)&&!confirm("Mã sản phẩm này đã có phiếu. Vẫn tạo thêm?"))return;
 addCat(t.cat);tickets.unshift(t);save("tickets",tickets);ticket(t);if(printNow)setTimeout(printTicket,300)};
 $("ok").onclick=()=>store(false);$("okp").onclick=()=>store(true)}
@@ -160,9 +160,10 @@ if(staff())on("[data-r]",e=>{const p=list[e.dataset.r],v=prompt("Số tháng b�
 $("fc").onchange=()=>{cat=$("fc").value;shown=50;draw()};$("fq").oninput=()=>{q=$("fq").value;shown=50;draw()};
 if(staff()){$("imports").onclick=manage;$("setm").onclick=()=>{const n=parseInt($("cm").value,10);if(!cat||!(n>0))return alert("Chọn một loại và nhập số tháng");catMonths[cat]=n;products.forEach(p=>{if(p.cat===cat)p.months=""});save("catMonths",catMonths);save("products",products);draw()}}
 draw()}
-function account(){page(`<div class="card"><h2>Tài khoản trên máy này</h2>${accounts.map((a,i)=>`<button class="${i===cur?"":"alt"}" data-u="${i}">${esc(a.name)} · ${a.role==="staff"?"Nhân viên":"Khách "+esc(a.phone)}</button>`).join("")}</div>
+function account(){page(`${syncCard()}<div class="card"><h2>Tài khoản trên máy này</h2>${accounts.map((a,i)=>`<button class="${i===cur?"":"alt"}" data-u="${i}">${esc(a.name)} · ${a.role==="staff"?"Nhân viên":"Khách "+esc(a.phone)}</button>`).join("")}</div>
 <div class="card"><h2>Thêm tài khoản</h2><input id="an" placeholder="Họ tên"><input id="ap" type="tel" placeholder="Số điện thoại"><select id="ar"><option value="customer">Khách hàng</option><option value="staff">Nhân viên</option></select><button id="add">Thêm</button></div>
 <div class="card"><h2>Hotline hỗ trợ</h2><input id="ah" type="tel" value="${esc(hotline)}"><button id="sh">Lưu</button></div>`);
+bindSync();
 on("[data-u]",e=>{cur=+e.dataset.u;save("cur",cur);home()});
 $("add").onclick=()=>{const a={name:$("an").value.trim(),phone:phoneOf($("ap").value),role:$("ar").value};if(!a.name||(a.role==="customer"&&!a.phone))return alert("Nhập họ tên và số điện thoại");accounts.push(a);cur=accounts.length-1;save("accounts",accounts);save("cur",cur);home()};
 $("sh").onclick=()=>{hotline=$("ah").value.trim();save("hotline",hotline);home()}}
@@ -175,4 +176,4 @@ const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["�
 $("nav").innerHTML=tabs.map((t,i)=>`<button data-t="${i}">${t[0]}<br>${t[1]}</button>`).join("");
 on("[data-t]",e=>tabs[e.dataset.t][2]());
 home();
-</script></body></html>
+</script><script src="sync.js"></script></body></html>

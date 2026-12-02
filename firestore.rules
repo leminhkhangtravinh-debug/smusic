@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /records/{id} {
+      allow read, create, update: if request.auth != null
+        && request.auth.token.email in [
+          'email-nhan-vien-1@gmail.com',
+          'email-nhan-vien-2@gmail.com'
+        ];
+    }
+  }
+}
