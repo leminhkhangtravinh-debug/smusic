@@ -34,16 +34,26 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 2px;b
 .bill{color:#000;background:#fff;font-size:13px;text-align:center}.bill img{max-width:90px;max-height:70px}.bill p{margin:2px 0}.bill table{margin:6px 0}
 #pr{display:none}
 @media print{body{padding:0;background:#fff}body>*{display:none!important}body>#pr{display:block!important}}
+body{padding-bottom:150px}
+.info{margin-top:-4px}.round{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center;background:#e3f3ea;color:var(--p)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}.chips button{white-space:nowrap;border-radius:20px;background:#fff;color:#333;border:1px solid #d5e5dc}.chips button.on{background:var(--p);color:#fff}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc{background:#fff;border-radius:14px;padding:8px;position:relative;display:flex;flex-direction:column;gap:5px}
+.pc .im{aspect-ratio:4/3;border-radius:10px;background:#e3f3ea;display:grid;place-items:center;font-size:34px;font-weight:700;color:var(--p);overflow:hidden}.im img,.th img{width:100%;height:100%;object-fit:cover}.th{overflow:hidden}
+.pl .pc{flex-direction:row;align-items:center;margin-bottom:8px}.pl .im{width:70px;flex:none;font-size:24px}.pl .nm{flex:1}
+.off{position:absolute;left:0;top:10px;background:#e8590c;color:#fff;font-size:11px;padding:2px 8px;border-radius:0 8px 8px 0}
+del{color:var(--m);font-size:12px}.qt{display:flex;align-items:center;justify-content:flex-end;gap:8px}.qt button{width:36px;height:36px;padding:0;font-size:18px}
+#bar{position:fixed;left:10px;right:10px;bottom:68px;max-width:500px;margin:auto}#bar button{width:100%;display:flex;justify-content:space-between;padding:15px 16px;font-size:16px;box-shadow:0 4px 14px #0004}
+#ct{max-height:92vh;overflow:auto}.line{border-bottom:1px solid #eee;padding:8px 0}
 </style></head><body>
 <header id="hd"></header><main id="v"></main>
-<nav id="nv"></nav><dialog id="dl"><form id="f"></form></dialog><dialog id="vw"><div id="bx"></div><div class="acts"><button onclick="printDoc()">In / Lưu PDF</button><button class="o" onclick="vw.close()">Đóng</button></div></dialog><div id="pr"></div>
+<div id="bar"></div><nav id="nv"></nav><dialog id="ct"></dialog><dialog id="dl"><form id="f"></form></dialog><dialog id="vw"><div id="bx"></div><div class="acts"><button onclick="printDoc()">In / Lưu PDF</button><button class="o" onclick="vw.close()">Đóng</button></div></dialog><div id="pr"></div>
 <script>
 const KEY='taphoa1';
 const seed={shop:{name:'Tạp Hoá Của Tôi',phone:'',addr:'Chưa nhập địa chỉ',hours:'6:00 - 21:00'},
 products:[{id:1,name:'Mì gói',price:4000,stock:100},{id:2,name:'Gạo thơm 1kg',price:22000,stock:50},{id:3,name:'Nước mắm 500ml',price:32000,stock:20}],
 customers:[],debts:[],ledger:[],orders:[],promo:0,cart:{}};
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||seed;
-let tab=0,q='',authed=false,from='',to='';
+let tab=0,cat='',sort='',asList=false,pay={},q='',authed=false,from='',to='';
 D.moves=D.moves||[];D.inv=D.inv||{name:'',addr:'',phone:'',foot:'Cảm ơn quý khách!',logo:''};
 const $=s=>document.querySelector(s);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Không lưu được dữ liệu')}};
@@ -59,23 +69,14 @@ function form(title,fields,done){
  $('#f').innerHTML=`<h2>${title}</h2>`+fields.map(([k,l,v='',t='text'])=>`<small>${l}</small><input name="${k}" type="${t}" value="${esc(v)}" ${t=='number'?'min="0" inputmode="numeric"':''} ${['note','phone','addr','foot'].includes(k)?'':'required'}>`).join('')+'<div class="acts"><button>Lưu</button><button type="button" class="o" onclick="dl.close()">Huỷ</button></div>';
  $('#f').onsubmit=e=>{e.preventDefault();if(done(Object.fromEntries(new FormData(e.target)))===false)return;$('#dl').close();save();draw()};$('#dl').showModal()}
 const cartLines=()=>Object.entries(D.cart).map(([i,n])=>({p:by(D.products,i),n})).filter(x=>x.p);
-const cartTotal=()=>sum(cartLines().map(x=>x.p.price*x.n))*(1-D.promo/100);
+const price=p=>Math.round(p.price*(1-(p.sale||0)/100));
+const cartTotal=()=>sum(cartLines().map(x=>price(x.p)*x.n))*(1-D.promo/100);
 const act={
  add(i){const p=by(D.products,i);if((D.cart[i]||0)>=p.stock)return alert('Hết hàng');D.cart[i]=(D.cart[i]||0)+1},
  sub(i){if(--D.cart[i]<=0)delete D.cart[i]},
- order(){if(!cartLines().length)return alert('Giỏ hàng trống');
-  const total=Math.round(cartTotal()),sub=sum(cartLines().map(x=>x.p.price*x.n));
-  form('Thanh toán: '+vnd(total),[['who','Tên khách','Khách lẻ'],['cash','Tiền khách đưa',total,'number']],v=>{
-   const counter=$('#kind').value=='1',cash=+v.cash;
-   if(counter&&cash<total){alert('Tiền khách đưa chưa đủ');return false}
-   const o={id:id(),t:Date.now(),who:v.who,total,sub,cash:counter?cash:0,st:counter?2:0,items:cartLines().map(x=>({pid:x.p.id,name:x.p.name,price:x.p.price,n:x.n}))};
-   D.orders.unshift(o);cartLines().forEach(x=>{x.p.stock-=x.n;move(x.p.id,-x.n)});D.cart={};
-   if(counter)D.ledger.unshift({id:id(),t:Date.now(),amt:total,note:'Bán hàng - '+o.who});
-   setTimeout(()=>act.bill(o.id))});
-  $('#f h2').insertAdjacentHTML('afterend','<select id="kind"><option value="1">Bán tại quầy (thu tiền ngay)</option><option value="0">Đơn giao hàng (thu khi giao)</option></select><b class="g" id="chg">Tiền thối lại: 0đ</b>');
-  const c=$('#f [name=cash]'),up=()=>{const d=c.value-total;$('#chg').textContent=$('#kind').value=='0'?'Thu tiền khi giao':d<0?'Còn thiếu: '+vnd(-d):'Tiền thối lại: '+vnd(d)};c.oninput=up;$('#kind').onchange=up},
+ order(){if(!cartLines().length)return;pay={who:'',off:'',cash:'',way:'cash'};cartView()},
  bill(i){const o=by(D.orders,i),v=D.inv,s=D.shop,sub=o.sub||o.total;
-  view(`<div class="bill">${v.logo?`<img src="${v.logo}">`:''}<p><b>${esc(v.name||s.name)}</b></p><p>${esc(v.addr||s.addr)}</p><p>${esc(v.phone||s.phone)}</p><p><b>HOÁ ĐƠN BÁN HÀNG</b></p><p>Số: ${String(o.id).slice(-8)} · ${new Date(o.t).toLocaleString('vi-VN')}</p><p>Khách: ${esc(o.who)}</p><table><tr><th>Hàng</th><th>SL</th><th>Đơn giá</th><th>Tiền</th></tr>${o.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.n}</td><td>${x.price!=null?vnd(x.price):''}</td><td>${x.price!=null?vnd(x.price*x.n):''}</td></tr>`).join('')}</table><table><tr><td>Tạm tính</td><td>${vnd(sub)}</td></tr>${sub>o.total?`<tr><td>Giảm giá</td><td>-${vnd(sub-o.total)}</td></tr>`:''}<tr><td><b>Tổng cộng</b></td><td><b>${vnd(o.total)}</b></td></tr>${o.cash?`<tr><td>Tiền khách đưa</td><td>${vnd(o.cash)}</td></tr><tr><td>Tiền thối lại</td><td>${vnd(o.cash-o.total)}</td></tr>`:''}</table><p>${esc(v.foot)}</p><p><small>By Trường Sinh</small></p></div>`)},
+  view(`<div class="bill">${v.logo?`<img src="${v.logo}">`:''}<p><b>${esc(v.name||s.name)}</b></p><p>${esc(v.addr||s.addr)}</p><p>${esc(v.phone||s.phone)}</p><p><b>HOÁ ĐƠN BÁN HÀNG</b></p><p>Số: ${String(o.id).slice(-8)} · ${new Date(o.t).toLocaleString('vi-VN')}</p><p>Khách: ${esc(o.who)}</p>${o.way?`<p>Thanh toán: ${WAYS[o.way]}</p>`:''}<table><tr><th>Hàng</th><th>SL</th><th>Đơn giá</th><th>Tiền</th></tr>${o.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.n}</td><td>${x.price!=null?vnd(x.price):''}</td><td>${x.price!=null?vnd(x.price*x.n):''}</td></tr>`).join('')}</table><table><tr><td>Tạm tính</td><td>${vnd(sub)}</td></tr>${sub>o.total?`<tr><td>Giảm giá</td><td>-${vnd(sub-o.total)}</td></tr>`:''}<tr><td><b>Tổng cộng</b></td><td><b>${vnd(o.total)}</b></td></tr>${o.cash?`<tr><td>Tiền khách đưa</td><td>${vnd(o.cash)}</td></tr><tr><td>Tiền thối lại</td><td>${vnd(o.cash-o.total)}</td></tr>`:''}</table><p>${esc(v.foot)}</p><p><small>By Trường Sinh</small></p></div>`)},
  inv(){const v=D.inv,s=D.shop;form('Thông tin hoá đơn',[['name','Tên shop',v.name||s.name],['addr','Địa chỉ',v.addr||s.addr],['phone','Số điện thoại',v.phone||s.phone,'tel'],['foot','Lời cuối hoá đơn',v.foot]],n=>{D.inv={...n,logo:logo}});
   let logo=v.logo;
   $('#f .acts').insertAdjacentHTML('beforebegin','<small>Logo shop</small><input type="file" accept="image/*" id="lg"><div class="bill"><img id="lp"></div><button type="button" class="o" id="lx">Bỏ logo</button>');
@@ -92,7 +93,12 @@ const act={
  logout(){authed=false},
  next(i){const o=by(D.orders,i);o.st++;if(o.st==2)D.ledger.unshift({id:id(),t:Date.now(),amt:o.total,note:'Bán hàng - '+o.who})},
  cancel(i){if(!confirm('Huỷ đơn này?'))return;const o=by(D.orders,i);o.items.forEach(x=>{const p=by(D.products,x.pid);if(p){p.stock+=x.n;move(p.id,x.n)}});D.orders=D.orders.filter(x=>x!==o)},
- prod(i){const p=by(D.products,i)||{};form(i?'Sửa sản phẩm':'Thêm sản phẩm',[['name','Tên',p.name],['price','Giá bán',p.price,'number'],['stock','Tồn kho',p.stock,'number']],v=>{v.price=+v.price;v.stock=+v.stock;if(i){if(v.stock!=p.stock)move(p.id,v.stock-p.stock);Object.assign(p,v)}else{const n=id();D.products.push({id:n,...v});if(v.stock)move(n,v.stock)}})},
+ prod(i){const p=by(D.products,i)||{};let img=p.img||'';
+  form(i?'Sửa sản phẩm':'Thêm sản phẩm',[['name','Tên',p.name],['price','Giá bán',p.price,'number'],['stock','Tồn kho',p.stock,'number'],['sale','Giảm giá %',p.sale||0,'number'],['cat','Nhóm hàng (vd: Đồ uống)',p.cat||''],['code','Mã hàng / mã vạch',p.code||'']],v=>{v.price=+v.price;v.stock=+v.stock;v.sale=Math.min(100,+v.sale||0);v.cat=v.cat.trim();v.img=img;
+   if(i){if(v.stock!=p.stock)move(p.id,v.stock-p.stock);Object.assign(p,v)}else{const n=id();D.products.push({id:n,...v});if(v.stock)move(n,v.stock)}});
+  for(const n of ['cat','code'])$(`#f [name=${n}]`).required=false;
+  $('#f .acts').insertAdjacentHTML('beforebegin','<small>Ảnh sản phẩm</small><input type="file" accept="image/*" id="pi"><div class="bill"><img id="pv"></div>');
+  const show=()=>{$('#pv').src=img;$('#pv').hidden=!img};show();$('#pi').onchange=e=>shrink(e.target.files[0],d=>{img=d;show()})},
  delP(i){if(confirm('Xoá sản phẩm?')){D.products=D.products.filter(p=>p.id!=i);delete D.cart[i]}},
  cus(){form('Thêm khách hàng',[['name','Tên khách'],['phone','Số điện thoại','','tel']],v=>D.customers.push({id:id(),...v}))},
  debt(i,s){form(s>0?'Tôi đã đưa (ghi nợ)':'Tôi đã nhận',[['amt','Số tiền','','number'],['note','Ghi chú']],v=>{if(!(+v.amt>0))return;D.debts.unshift({id:id(),cid:i,t:Date.now(),amt:s*v.amt,note:v.note});if(s<0)D.ledger.unshift({id:id(),t:Date.now(),amt:+v.amt,note:'Thu nợ - '+by(D.customers,i).name})})},
@@ -117,31 +123,61 @@ function auth(e){e.preventDefault();const u=e.target.u.value.trim(),p=e.target.p
  else if(u!=D.auth.u||hash(p)!=D.auth.h)return alert('Sai tài khoản hoặc mật khẩu');
  authed=true;draw()}
 const login=()=>`<form class="card" onsubmit="auth(event)"><h2>${D.auth?'Đăng nhập quản lý':'Tạo tài khoản quản lý'}</h2><input name="u" placeholder="Tên tài khoản" required><input name="p" type="password" placeholder="Mật khẩu" required>${D.auth?'':'<input name="p2" type="password" placeholder="Nhập lại mật khẩu" required>'}<button>${D.auth?'Đăng nhập':'Tạo tài khoản'}</button></form>`;
+const WAYS={cash:'Tiền mặt',bank:'Chuyển khoản',debt:'Ghi nợ',ship:'Giao hàng, thu sau'};
+function shrink(file,done){if(!file)return;const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.75));URL.revokeObjectURL(im.src)};im.onerror=()=>alert('Không đọc được ảnh');im.src=URL.createObjectURL(file)}
+const due=()=>Math.max(0,Math.round(cartTotal())-(+pay.off||0));
+function setQty(i,n){const p=by(D.products,i);n=Math.min(p.stock,Math.max(0,Math.floor(+n||0)));if(n)D.cart[i]=n;else delete D.cart[i];save();draw();if($('#ct').open)cartView()}
+function cartView(){const L=cartLines();if(!L.length){$('#ct').close();return}
+ $('#ct').innerHTML=`<h2>Giỏ hàng</h2>${L.map(({p,n})=>`<div class="line"><div class="row"><b>${esc(p.name)}</b><b>${vnd(price(p)*n)}</b></div><div class="row"><small>${vnd(price(p))}</small><div class="qt"><button class="o" onclick="setQty(${p.id},${n-1})">−</button><input style="width:64px;margin:0;text-align:center" type="number" value="${n}" onchange="setQty(${p.id},this.value)"><button class="o" onclick="setQty(${p.id},${n+1})">+</button><button class="rd" onclick="setQty(${p.id},0)">✕</button></div></div></div>`).join('')}
+ ${D.promo?`<p class="g">Đã giảm ${D.promo}% toàn cửa hàng</p>`:''}<small>Giảm thêm (đ)</small><input type="number" min="0" inputmode="numeric" value="${pay.off}" oninput="pay.off=this.value;calc()">
+ <small>Tên khách</small><input list="cl" value="${esc(pay.who)}" placeholder="Khách lẻ" oninput="pay.who=this.value"><datalist id="cl">${authed?D.customers.map(c=>`<option value="${esc(c.name)}">`).join(''):''}</datalist>
+ <small>Hình thức</small><select onchange="pay.way=this.value;cartView()">${Object.entries(WAYS).map(([k,v])=>`<option value="${k}" ${k==pay.way?'selected':''}>${v}</option>`).join('')}</select>
+ ${pay.way=='cash'?`<small>Tiền khách đưa</small><input id="cash" type="number" min="0" inputmode="numeric" value="${pay.cash}" oninput="pay.cash=this.value;calc()"><div class="chips"><button onclick="quick(due())">Đủ tiền</button>${[50000,100000,200000,500000].map(v=>`<button onclick="quick(${v})">${vnd(v)}</button>`).join('')}</div>`:''}
+ <div class="card"><div class="row"><span>Tổng tiền</span><b class="big r" id="tt"></b></div><b class="g" id="chg"></b></div><div class="acts"><button onclick="checkout()">Hoàn tất bán hàng</button><button class="o" onclick="ct.close()">Chọn thêm</button></div>`;
+ calc();if(!$('#ct').open)$('#ct').showModal()}
+function quick(v){pay.cash=v;$('#cash').value=v;calc()}
+function calc(){$('#tt').textContent=vnd(due());const d=(+pay.cash||0)-due();$('#chg').textContent=pay.way!='cash'?'':d<0?'Còn thiếu: '+vnd(-d):'Tiền thối lại: '+vnd(d)}
+function checkout(){const total=due(),who=pay.who.trim(),w=pay.way,cash=+pay.cash||0;
+ if(w=='cash'&&cash<total)return alert('Tiền khách đưa chưa đủ');
+ if(w=='debt'&&!authed)return alert('Hãy đăng nhập ở mục Quản lý để bán ghi nợ');
+ if(w=='debt'&&!who)return alert('Nhập tên khách để ghi nợ');
+ const L=cartLines(),o={id:id(),t:Date.now(),who:who||'Khách lẻ',way:w,total,sub:sum(L.map(x=>x.p.price*x.n)),cash:w=='cash'?cash:0,st:w=='ship'?0:2,items:L.map(x=>({pid:x.p.id,name:x.p.name,price:x.p.price,n:x.n}))};
+ D.orders.unshift(o);L.forEach(x=>{x.p.stock-=x.n;move(x.p.id,-x.n)});D.cart={};
+ if(w=='cash'||w=='bank')D.ledger.unshift({id:id(),t:Date.now(),amt:total,note:'Bán hàng - '+o.who});
+ if(w=='debt'){let c=D.customers.find(c=>c.name.toLowerCase()==who.toLowerCase());if(!c){c={id:id(),name:who,phone:''};D.customers.push(c)}D.debts.unshift({id:id(),cid:c.id,t:Date.now(),amt:total,note:'Mua hàng'})}
+ save();draw();$('#ct').close();act.bill(o.id)}
+const pic=p=>p.img?`<img src="${p.img}">`:esc(p.name[0]||'?');
+function goods(){let L=D.products.filter(p=>(!cat||p.cat==cat)&&(match(p.name)||(p.code&&match(p.code))));
+ if(sort)L=[...L].sort((a,b)=>sort=='az'?a.name.localeCompare(b.name,'vi'):(price(a)-price(b))*(sort=='up'?1:-1));
+ return `<div class="${asList?'pl':'pg'}">${L.map(p=>{const n=D.cart[p.id]||0;return `<div class="pc">${p.sale?`<span class="off">-${p.sale}%</span>`:''}<div class="im">${pic(p)}</div><div class="nm"><b>${esc(p.name)}</b><br>${p.sale?`<del>${vnd(p.price)}</del> `:''}<b class="g">${vnd(price(p))}</b><br><small>${p.stock>0?'Còn '+p.stock:'Hết hàng'}</small></div><div class="qt">${n?`<button class="o" onclick="setQty(${p.id},${n-1})">−</button><b>${n}</b>`:''}<button class="a" ${n>=p.stock?'disabled style="opacity:.4"':''} onclick="setQty(${p.id},${n+1})">+</button></div></div>`}).join('')}</div>`+(L.length?'':empty('Không có sản phẩm'))}
 const btn=(l,a,c='')=>`<button type="button" class="${c}" onclick="run('${a.split(':')[0]}',${a.split(':').slice(1).join(',')})">${l}</button>`;
 function run(a,...x){act[a](...x);save();draw()}
 const stat=(l,v,c='')=>`<div class="card"><small>${l}</small><b class="big ${c}">${v}</b></div>`;
 const empty=t=>`<div class="card"><small>${t}</small></div>`;
 const match=n=>n.toLowerCase().includes(q.toLowerCase());
-function list(){
- if(tab==0)return D.products.filter(p=>match(p.name)).map(p=>`<div class="card row"><div class="l"><div class="th">${esc(p.name[0]||"?")}</div><div><b>${esc(p.name)}</b><br><span class="g">${vnd(p.price)}</span> <small>· còn ${p.stock}</small></div></div><div class="row">${D.cart[p.id]?btn('−','sub:'+p.id,'o')+D.cart[p.id]:''}${btn('+','add:'+p.id,'a')}</div></div>`).join('')||empty('Không có sản phẩm');
+function rows(){
+ if(tab==0)return goods();
  if(tab==2)return D.customers.filter(c=>match(c.name)).map(c=>{const b=bal(c.id);return `<div class="card"><div class="row"><div><b>${esc(c.name)}</b><br><small>${esc(c.phone)}</small></div><div><b class="${b>0?'r':'g'}">${vnd(Math.abs(b))}</b><br><small>${b>0?'Khách nợ':b<0?'Tôi nợ khách':'Hết nợ'}</small></div></div><div class="acts">${btn('− Tôi đã đưa','debt:'+c.id+':1','rd')}${btn('+ Tôi đã nhận','debt:'+c.id+':-1','gr')}${btn('Lịch sử','hist:'+c.id,'o')}</div></div>`}).join('')||empty('Chưa có khách hàng. Bấm "Thêm khách" để bắt đầu.');
  return D.ledger.filter(x=>match(x.note)).map(x=>`<div class="card row"><div><b>${esc(x.note)}</b><br><small>${day(x.t)}</small></div><div class="row"><b class="${x.amt>0?'g':'r'}">${x.amt>0?'+':'−'}${vnd(Math.abs(x.amt))}</b>${btn('✕','delL:'+x.id,'o')}</div></div>`).join('')||empty('Chưa có giao dịch')
 }
-const search=p=>`<input placeholder="${p}" value="${esc(q)}" oninput="q=this.value;$('#l').innerHTML=list()"><div id="l">${list()}</div>`;
+const search=p=>`<input placeholder="${p}" value="${esc(q)}" oninput="q=this.value;$('#l').innerHTML=rows()"><div id="l">${rows()}</div>`;
 function draw(){
- const s=D.shop;$('#hd').innerHTML=(tab==0?`<div class="awn"></div><div class="sc">${'<i></i>'.repeat(10)}</div>`:'')+`<h1>${esc(s.name)}</h1><p>${esc(s.addr)} · ${esc(s.hours)}</p>`+(tab==0?art:'');
+ const s=D.shop;$('#hd').innerHTML=(tab==0?`<div class="awn"></div><div class="sc">${'<i></i>'.repeat(10)}</div>`:'')+(tab==0?art:`<h1>${esc(s.name)}</h1><p>${esc(s.addr)} · ${esc(s.hours)}</p>`);
  let h='';
- if(tab==0){h=`<div class="acts" style="margin:0 0 10px">${s.phone?`<a href="tel:${esc(s.phone)}"><button class="o">${ic("phone")} Gọi</button></a>`:''}${btn(ic('send')+' Chia sẻ bảng giá','share','o')}</div>${D.promo?`<div class="card g">Đang giảm ${D.promo}% mọi đơn</div>`:''}`+
-  (cartLines().length?`<div class="card row"><div><small>Giỏ hàng</small><b class="big">${vnd(cartTotal())}</b></div>${btn('Đặt đơn','order')}</div>`:'')+search('Tìm sản phẩm')}
+ if(tab==0){const cats=[...new Set(D.products.map(p=>p.cat).filter(Boolean))];if(!cats.includes(cat))cat='';
+  h=`<div class="card info row"><div><b>${esc(s.name)}</b><br><small>${esc(s.addr)}<br>Giờ mở cửa: ${esc(s.hours)}</small></div><div class="row">${s.phone?`<a class="round" href="tel:${esc(s.phone)}">${ic('phone')}</a>`:''}<button class="round" onclick="run('share')">${ic('send')}</button></div></div>${D.promo?`<div class="card g">${ic('tag')} Đang giảm ${D.promo}% mọi đơn</div>`:''}
+  <div class="row"><h2>Tất cả sản phẩm (${D.products.length})</h2><div class="row"><select style="margin:0;width:auto" onchange="sort=this.value;draw()">${[['','Mặc định'],['az','Tên A-Z'],['up','Giá tăng'],['down','Giá giảm']].map(([k,v])=>`<option value="${k}" ${k==sort?'selected':''}>${v}</option>`).join('')}</select><button class="o" onclick="asList=!asList;draw()">${ic(asList?'grid':'book')}</button></div></div>
+  ${cats.length?`<div class="chips">${['',...cats].map((c,i)=>`<button class="${c==cat?'on':''}" data-c="${esc(c)}" onclick="cat=this.dataset.c;draw()">${c?esc(c):'Tất cả'}</button>`).join('')}</div>`:''}`+search('Tìm tên hoặc mã hàng')}
  if(tab==1){const today=sum(D.orders.filter(o=>o.st==2&&day(o.t)==day(Date.now())).map(o=>o.total));
   h=`<div class="grid">${stat('Doanh thu đơn hôm nay',vnd(today),'g')}${stat('Đơn đã giao',D.orders.filter(o=>o.st==2).length)}</div><div class="tiles">${btn(ic('plus')+'Thêm sản phẩm','prod:0')}${btn(ic('user')+'Thêm khách','cus')}${btn(ic('tag')+'Khuyến mãi','promo')}${btn(ic('shop')+'Thông tin shop','shop')}${btn(ic('book')+'Mẫu hoá đơn','inv')}${btn(ic('grid')+'Nhập xuất tồn','report')}${btn(ic('user')+'Đổi mật khẩu','pass')}${btn(ic('send')+'Đăng xuất','logout')}</div><div class="grid">${stat('Chờ xác nhận',D.orders.filter(o=>o.st==0).length)}${stat('Đang giao',D.orders.filter(o=>o.st==1).length)}</div><h2>Đơn hàng</h2>`+
   (D.orders.map(o=>`<div class="card"><div class="row"><b>${esc(o.who)}</b><b>${vnd(o.total)}</b></div><small>${day(o.t)} · ${o.items.map(x=>esc(x.name)+' x'+x.n).join(', ')}<br>${['Chờ xác nhận','Đang giao','Đã giao'][o.st]}</small><div class="acts">${btn('Hoá đơn','bill:'+o.id,'o')}</div>${o.st<2?`<div class="acts">${btn(o.st?'Đã giao xong':'Xác nhận','next:'+o.id)}${btn('Huỷ','cancel:'+o.id,'o')}</div>`:''}</div>`).join('')||empty('Chưa có đơn hàng'))+
-  '<h2>Sản phẩm</h2>'+D.products.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><br><small>${vnd(p.price)} · tồn ${p.stock}</small></div><div class="row">${btn('Nhập kho','stockIn:'+p.id,'a')}${btn('Sửa','prod:'+p.id,'o')}${btn('✕','delP:'+p.id,'o')}</div></div>`).join('')}
+  '<h2>Sản phẩm</h2>'+D.products.map(p=>`<div class="card"><div class="l"><div class="th">${pic(p)}</div><div><b>${esc(p.name)}</b><br><small>${vnd(p.price)} · tồn ${p.stock}</small></div></div><div class="acts">${btn('Nhập kho','stockIn:'+p.id,'a')}${btn('Sửa','prod:'+p.id,'o')}${btn('✕','delP:'+p.id,'o')}</div></div>`).join('')}
  if(tab==2){const b=D.customers.map(c=>bal(c.id));h=`<div class="grid">${stat('Tôi phải thu',vnd(sum(b.filter(x=>x>0))),'r')}${stat('Tôi phải trả',vnd(Math.abs(sum(b.filter(x=>x<0)))),'g')}</div><div class="acts" style="margin:0 0 10px">${btn('+ Thêm khách','cus','a')}</div>`+search('Tìm khách hàng')}
  if(tab==3){const m=(t=>new Date(t).getFullYear()*12+new Date(t).getMonth()),M=m(Date.now()),L=D.ledger.filter(x=>m(x.t)==M).map(x=>x.amt);
   h=`<div class="grid">${stat('Thu tháng này',vnd(sum(L.filter(x=>x>0))),'g')}${stat('Chi tháng này',vnd(Math.abs(sum(L.filter(x=>x<0)))),'r')}</div><div class="acts" style="margin:0 0 10px">${btn('+ Khoản thu','money:1','gr')}${btn('− Khoản chi','money:-1','rd')}${btn('Xuất báo cáo','csv','o')}</div>`+search('Tìm giao dịch')}
  if(tab&&!authed)h=login();
  $('#v').innerHTML=h+'<div class="by">By Trường Sinh</div>';
+ const cnt=sum(cartLines().map(x=>x.n));$('#bar').innerHTML=tab==0&&cnt?`<button onclick="run('order')"><span>Giỏ hàng (${cnt})</span><b>${vnd(cartTotal())} · Thanh toán</b></button>`:'';
  $('#nv').innerHTML=['Cửa hàng','Quản lý','Sổ nợ','Thu chi'].map((n,i)=>`<button class="${i==tab?'on':''}" onclick="tab=${i};q='';draw()">${ic(['shop','grid','book','money'][i])}${n}</button>`).join('')
 }
 draw();
