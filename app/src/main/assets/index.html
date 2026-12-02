@@ -67,9 +67,9 @@ $("auto").onclick=()=>{const res=$("bulk").value.split("\n").map(x=>x.trim()).fi
 let scanned=null;
 const scan=fn=>{scanned=fn;if(window.AndroidApp)AndroidApp.scan();else{const c=prompt("Bản web không quét được. Nhập mã:");if(c)onScan(c)}};
 const scanPhoto=fn=>{scanned=fn;if(window.AndroidApp)AndroidApp.scanPhoto();else{const c=prompt("Bản web không đọc được ảnh. Nhập mã:");if(c)onScan(c)}};
-function warranty(){page(`<div class="card" id="wm" style="text-align:center"><img src="logo.svg" alt="S-Bảo hành" width="110" height="110"><h2>S-Bảo hành</h2><button id="live">📷 Quét QR trực tiếp</button><button id="photo">🖼️ Đọc mã từ ảnh đã chụp</button><input id="code" placeholder="Hoặc nhập mã bằng tay"><button class="alt" id="find">Tìm phiếu</button><div id="res"></div></div>`);
+function warranty(){page(`<div class="card" id="wm" style="text-align:center"><img src="logo.svg" alt="S-Bảo hành" width="110" height="110"><h2>S-Bảo hành</h2><button id="live">📷 Quét QR trực tiếp</button><button id="photo">🖼️ Đọc mã từ ảnh đã chụp</button><input id="code" placeholder="Mã sản phẩm, mã phiếu hoặc SĐT"><button class="alt" id="find">Tìm phiếu</button><div id="res"></div></div>`);
 const box=$("wm");
-const found=raw=>{if(!box.isConnected||!raw)return;const q=raw.replace(/\s/g,"").toUpperCase();const list=mine(tickets).filter(t=>t.serial===raw||t.code===q);$("code").value=raw;
+const found=raw=>{if(!box.isConnected||!raw)return;const q=raw.replace(/\s/g,"").toUpperCase();const list=mine(tickets).filter(t=>t.serial===raw||t.code===q||t.phone===q);$("code").value=raw;
 $("res").innerHTML=list.map((t,i)=>`<button class="alt" data-w="${i}">Xem phiếu ${esc(t.code)} · ${esc(t.product)}</button>`).join("")||`<small>Chưa có phiếu cho mã này</small>${staff()?'<button id="make">Tạo phiếu BH với mã này</button>':""}`;
 on("[data-w]",e=>ticket(list[e.dataset.w]));if($("make"))$("make").onclick=()=>{newTicket();$("se").value=raw}};
 $("live").onclick=()=>scan(found);$("photo").onclick=()=>scanPhoto(found);$("find").onclick=()=>found($("code").value.trim())}
