@@ -1,0 +1,10 @@
+BUILD FILE APK BẰNG GITHUB (nên làm trên máy tính)
+1. Tạo tài khoản github.com, tạo repository mới.
+2. Giải nén file zip, tải toàn bộ nội dung bên trong lên repository.
+   Thư mục .github là thư mục ẩn; nếu bị thiếu: Add file > Create new file,
+   đặt tên .github/workflows/apk.yml rồi dán nội dung file apk.yml vào.
+3. Vào tab Actions > Build APK > Run workflow. Chờ chạy xong.
+4. Mở lần chạy đó, tải mục taphoa-apk ở phần Artifacts, giải nén được app-debug.apk.
+5. Chép vào điện thoại và cài (cho phép cài từ nguồn không xác định).
+
+Lưu ý: đây là bản debug; dữ liệu chỉ lưu trên máy, gỡ app là mất.
