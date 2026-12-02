@@ -1,0 +1,33 @@
+name: Build web
+on:
+  push:
+    branches: [baohanh]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 web/build.py
+          curl -fsSL https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js -o site/qrcode.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js -o site/scanner.js
+      - run: |
+          pip install playwright && playwright install --with-deps webkit
+          (cd site && python3 -m http.server 8000 &) && sleep 2
+          python3 web/test.py > result.txt 2>&1 || { echo "::error title=web::$(tail -8 result.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')"; exit 1; }
+          echo "::notice title=web::$(cat result.txt)"
+      - name: Publish to web branch
+        run: |
+          cd site
+          git init -q -b baohanh-web
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Web build from $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" baohanh-web
+      - name: Refresh the website
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
