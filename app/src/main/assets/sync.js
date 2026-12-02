@@ -14,7 +14,7 @@ Object.assign(auth,{token:j.id_token,refresh:j.refresh_token,until:Date.now()+(+
 // Moi ban ghi: t_<ma phieu>, o_<id don>, p_all (san pham), s_all (cai dat)
 function records(){let added=false;orders.forEach(o=>{if(!o.id){o.id=newId();added=true}});if(added)localStorage.setItem("orders",JSON.stringify(orders));
 const out={};tickets.forEach(t=>{if(t.code!=="BH-DEMO-001")out["t_"+t.code]=JSON.stringify(t)});orders.forEach(o=>out["o_"+o.id]=JSON.stringify(o));
-if(products.length)out.p_all=JSON.stringify(products);out.s_all=JSON.stringify({cats,catMonths,hotline});return out}
+if(products.length)out.p_all=JSON.stringify(products);out.s_all=JSON.stringify({cats,catMonths,hotline});const company=load("company",""),logo=load("logo2","")||"";if(company||logo)out.b_all=JSON.stringify({company,logo:logo.length<700000?logo:""});return out}
 function applyRemote(id,json){const v=JSON.parse(json),mineNow=records()[id],before=meta.done[id];
 if(id[0]==="t"){let local=tickets.find(t=>t.code===v.code);
 if(local&&before===undefined&&(local.phone!==v.phone||local.product!==v.product)){local.code+="-"+newId().slice(-3).toUpperCase();local=null}
@@ -23,6 +23,7 @@ local?Object.assign(local,v):tickets.unshift(v)}
 else if(id[0]==="o"){const local=orders.find(o=>o.id===v.id);if(local&&before!==undefined&&mineNow!==before)return;local?Object.assign(local,v):orders.unshift(v)}
 else if(before!==undefined&&mineNow!==before)return;
 else if(id==="p_all")products=v;
+else if(id==="b_all"){if(v.company)localStorage.setItem("company",JSON.stringify(v.company));if(v.logo){localStorage.setItem("logo2",JSON.stringify(v.logo));show(v.logo)}}
 else{v.cats.forEach(c=>{if(!cats.includes(c))cats.push(c)});if(before!==undefined)cats=v.cats;catMonths=v.catMonths||{};hotline=v.hotline||hotline}
 meta.done[id]=json}
 function persist(){for(const [k,v] of Object.entries({tickets,orders,products,cats,catMonths,hotline,syncMeta:meta}))localStorage.setItem(k,JSON.stringify(v))}
