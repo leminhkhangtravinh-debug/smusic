@@ -20,6 +20,8 @@ import android.graphics.RectF;
 import android.graphics.pdf.PdfDocument;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import android.text.Layout;
+import android.print.PrintAttributes;
 import android.util.Base64;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
@@ -103,7 +105,8 @@ public class MainActivity extends Activity {
             @JavascriptInterface
             public void print() {
                 runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
-                        .print("Phieu bao hanh", web.createPrintDocumentAdapter("phieu"), null));
+                        .print("Phieu bao hanh", web.createPrintDocumentAdapter("phieu"),
+                        new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A5).build()));
             }
         }, "AndroidApp");
         setContentView(web);
@@ -127,36 +130,60 @@ public class MainActivity extends Activity {
         PdfDocument.Page page = doc.startPage(new PdfDocument.PageInfo.Builder(420, 595, 1).create());
         Canvas c = page.getCanvas();
         TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        paint.setTextSize(15);
-        paint.setFakeBoldText(true);
-        c.drawText("PHIẾU BẢO HÀNH", 30, 36, paint);
-        paint.setTextSize(11);
-        c.drawText(data.getString("shop"), 30, 54, paint);
-        float y = 66;
+        String logo = data.optString("logo");
+        if (logo.contains(",")) {
+            byte[] raw = Base64.decode(logo.substring(logo.indexOf(',') + 1), Base64.DEFAULT);
+            Bitmap bmp = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            if (bmp != null) {
+                float k = Math.min(150f / bmp.getWidth(), 56f / bmp.getHeight());
+                c.drawBitmap(bmp, null, new RectF(24, 20, 24 + bmp.getWidth() * k, 20 + bmp.getHeight() * k), new Paint(Paint.FILTER_BITMAP_FLAG));
+            }
+        }
+        paint.setColor(0xFF1E3A8A);
+        float companyBottom = block(c, paint, data.getString("company"), 180, 24, 216, 9, true, Layout.Alignment.ALIGN_OPPOSITE);
+        float y = Math.max(companyBottom, 76) + 6;
+        c.drawRect(24, y, 396, y + 1.5f, paint);
+        paint.setColor(Color.BLACK);
+        y = block(c, paint, "PHIẾU BẢO HÀNH", 24, y + 8, 372, 16, true, Layout.Alignment.ALIGN_CENTER);
+        y = block(c, paint, "Số: " + data.getString("code"), 24, y, 372, 9, false, Layout.Alignment.ALIGN_CENTER) + 6;
         JSONArray rows = data.getJSONArray("rows");
         for (int i = 0; i < rows.length(); i++) {
             JSONArray r = rows.getJSONArray(i);
-            paint.setTextSize(10);
-            paint.setFakeBoldText(false);
-            c.drawText(r.getString(0), 30, y + 10, paint);
-            String value = r.getString(1);
-            StaticLayout text = StaticLayout.Builder.obtain(value, 0, value.length(), paint, 250).setMaxLines(3).build();
-            c.save();
-            c.translate(140, y);
-            text.draw(c);
-            c.restore();
-            y += Math.max(text.getHeight(), 13) + 4;
+            block(c, paint, r.getString(0), 24, y, 100, 9, false, Layout.Alignment.ALIGN_NORMAL);
+            y = block(c, paint, r.getString(1), 128, y, 268, 9, false, Layout.Alignment.ALIGN_NORMAL) + 3;
         }
-        int side = 130;
-        float top = Math.min(y + 6, 400);
-        c.drawBitmap(qrBitmap(data.getString("qr"), 390), null, new RectF(145, top, 145 + side, top + side), null);
-        c.drawText("Khách hàng ký", 40, 560, paint);
-        c.drawText("Cửa hàng ký", 310, 560, paint);
+        float side = Math.max(70, Math.min(100, 455 - y));
+        c.drawBitmap(qrBitmap(data.getString("qr"), 400), null, new RectF(210 - side / 2, y, 210 + side / 2, y + side), null);
+        String[] titles = {"KHÁCH HÀNG", "NHÂN VIÊN NHẬN BẢO HÀNH"};
+        String[] names = {data.getString("customer"), data.getString("staff")};
+        Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        line.setStyle(Paint.Style.STROKE);
+        line.setColor(0xFF999999);
+        for (int i = 0; i < 2; i++) {
+            float x = 24 + i * 191;
+            c.drawRoundRect(new RectF(x, 462, x + 181, 564), 6, 6, line);
+            block(c, paint, titles[i], x, 468, 181, 9, true, Layout.Alignment.ALIGN_CENTER);
+            block(c, paint, "(Ký, ghi rõ họ tên)", x, 481, 181, 8, false, Layout.Alignment.ALIGN_CENTER);
+            block(c, paint, names[i], x + 4, 538, 173, 10, true, Layout.Alignment.ALIGN_CENTER);
+        }
+        block(c, paint, "By Trường Sinh", 24, 572, 372, 7, false, Layout.Alignment.ALIGN_OPPOSITE);
         doc.finishPage(page);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         doc.writeTo(out);
         doc.close();
         return out.toByteArray();
+    }
+
+    // Draws wrapped text and returns the y position under it
+    private float block(Canvas c, TextPaint paint, String value, float x, float y, int width, float size, boolean bold, Layout.Alignment align) {
+        paint.setTextSize(size);
+        paint.setFakeBoldText(bold);
+        StaticLayout text = StaticLayout.Builder.obtain(value, 0, value.length(), paint, width).setAlignment(align).setMaxLines(4).build();
+        c.save();
+        c.translate(x, y);
+        text.draw(c);
+        c.restore();
+        return y + text.getHeight();
     }
 
     private void toast(String text) {
