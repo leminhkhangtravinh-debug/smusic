@@ -53,7 +53,7 @@ const page=h=>{$("view").innerHTML=h;scrollTo(0,0)};
 const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
 
 function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="quote">💰 Báo giá</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}">🔧<br>${esc(x)}</button>`).join("")}</div></div>`);
-on("[data-a]",e=>({quote:()=>form("Báo giá"),look,sos,new:newTicket,cats:manage})[e.dataset.a]());
+on("[data-a]",e=>({quote:()=>form("Báo giá"),look:warranty,sos,new:()=>newTicket(),cats:manage})[e.dataset.a]());
 on("[data-s]",e=>staff()?newTicket(cats[e.dataset.s]):form("Báo giá",cats[e.dataset.s]));
 $("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!plain(cats[el.dataset.s]).includes(plain($("s").value)))}
 
@@ -66,6 +66,13 @@ $("auto").onclick=()=>{const res=$("bulk").value.split("\n").map(x=>x.trim()).fi
 
 let scanned=null;
 const scan=fn=>{scanned=fn;if(window.AndroidApp)AndroidApp.scan();else{const c=prompt("Bản web không quét được. Nhập mã:");if(c)onScan(c)}};
+const scanPhoto=fn=>{scanned=fn;if(window.AndroidApp)AndroidApp.scanPhoto();else{const c=prompt("Bản web không đọc được ảnh. Nhập mã:");if(c)onScan(c)}};
+function warranty(){page(`<div class="card" id="wm" style="text-align:center"><img src="logo.svg" alt="S-Bảo hành" width="110" height="110"><h2>S-Bảo hành</h2><button id="live">📷 Quét QR trực tiếp</button><button id="photo">🖼️ Đọc mã từ ảnh đã chụp</button><input id="code" placeholder="Hoặc nhập mã bằng tay"><button class="alt" id="find">Tìm phiếu</button><div id="res"></div></div>`);
+const box=$("wm");
+const found=raw=>{if(!box.isConnected||!raw)return;const q=raw.replace(/\s/g,"").toUpperCase();const list=mine(tickets).filter(t=>t.serial===raw||t.code===q);$("code").value=raw;
+$("res").innerHTML=list.map((t,i)=>`<button class="alt" data-w="${i}">Xem phiếu ${esc(t.code)} · ${esc(t.product)}</button>`).join("")||`<small>Chưa có phiếu cho mã này</small>${staff()?'<button id="make">Tạo phiếu BH với mã này</button>':""}`;
+on("[data-w]",e=>ticket(list[e.dataset.w]));if($("make"))$("make").onclick=()=>{newTicket();$("se").value=raw}};
+$("live").onclick=()=>scan(found);$("photo").onclick=()=>scanPhoto(found);$("find").onclick=()=>found($("code").value.trim())}
 function onScan(c){const fn=scanned;scanned=null;if(fn&&$("view"))fn(String(c).trim())}
 function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm"><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button></div>`);
 let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;box.value=c;if(tickets.some(t=>t.serial===c))alert("Mã này đã có phiếu bảo hành")});$("ca").onchange=()=>picked=true;
@@ -106,7 +113,7 @@ const show=src=>{const i=new Image();i.src=src;$("logo").querySelector("img")?.r
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{show(rd.result);save("logo2",rd.result)};rd.readAsDataURL(f)};
 $("name").oninput=()=>save("name2",$("name").textContent);
 {const l=load("logo2",null),n=load("name2",null);if(l)show(l);if(n)$("name").textContent=n}
-const tabs=[["🏠","Trang chủ",home],["📱","Thiết bị",devices],["🧾","Đơn máy",()=>list()],["🕘","Lịch sử",()=>list(true)],["👤","Tài khoản",account]];
+const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["📱","Thiết bị",devices],["🧾","Đơn máy",()=>list()],["🕘","Lịch sử",()=>list(true)],["👤","Tài khoản",account]];
 $("nav").innerHTML=tabs.map((t,i)=>`<button data-t="${i}">${t[0]}<br>${t[1]}</button>`).join("");
 on("[data-t]",e=>tabs[e.dataset.t][2]());
 home();
