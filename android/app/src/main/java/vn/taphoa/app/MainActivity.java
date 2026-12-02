@@ -34,7 +34,12 @@ public class MainActivity extends Activity {
     w.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
-        if ("tel".equals(u.getScheme())) startActivity(new Intent(Intent.ACTION_DIAL, u));
+        String sc = u.getScheme();
+        String action = "tel".equals(sc) ? Intent.ACTION_DIAL : "sms".equals(sc) ? Intent.ACTION_SENDTO
+            : "https".equals(sc) && "zalo.me".equals(u.getHost()) ? Intent.ACTION_VIEW : null;
+        if (action != null) {
+          try { startActivity(new Intent(action, u)); } catch (android.content.ActivityNotFoundException e) { }
+        }
         return true;
       }
     });
