@@ -7,6 +7,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.print.PrintManager;
 import android.webkit.*;
+import com.google.zxing.integration.android.IntentIntegrator;
+import com.google.zxing.integration.android.IntentResult;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -38,6 +41,12 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
+            public void scan() {
+                runOnUiThread(() -> new IntentIntegrator(MainActivity.this)
+                        .setPrompt("Đưa mã vào khung").setBeepEnabled(true)
+                        .setOrientationLocked(false).initiateScan());
+            }
+            @JavascriptInterface
             public void print() {
                 runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
                         .print("Phieu bao hanh", web.createPrintDocumentAdapter("phieu"), null));
@@ -49,6 +58,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        IntentResult scan = IntentIntegrator.parseActivityResult(req, res, data);
+        if (scan != null) {
+            if (scan.getContents() != null)
+                web.evaluateJavascript("onScan(" + JSONObject.quote(scan.getContents()) + ")", null);
+            return;
+        }
         if (req == 1 && picker != null) {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             picker = null;

@@ -52,9 +52,9 @@ const options=sel=>cats.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</opti
 const page=h=>{$("view").innerHTML=h;scrollTo(0,0)};
 const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
 
-function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid"><button data-a="book">📅 Đặt lịch</button><button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="quote">💰 Báo giá</button>${staff()?`<button data-a="new">➕ Tạo phiếu</button><button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}">🔧<br>${esc(x)}</button>`).join("")}</div></div>`);
-on("[data-a]",e=>({book:()=>form("Đặt lịch"),quote:()=>form("Báo giá"),look,sos,new:newTicket,cats:manage})[e.dataset.a]());
-on("[data-s]",e=>form("Đặt lịch",cats[e.dataset.s]));
+function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="quote">💰 Báo giá</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}">🔧<br>${esc(x)}</button>`).join("")}</div></div>`);
+on("[data-a]",e=>({quote:()=>form("Báo giá"),look,sos,new:newTicket,cats:manage})[e.dataset.a]());
+on("[data-s]",e=>staff()?newTicket(cats[e.dataset.s]):form("Báo giá",cats[e.dataset.s]));
 $("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!plain(cats[el.dataset.s]).includes(plain($("s").value)))}
 
 function manage(){page(`<div class="card"><h2>Danh mục dịch vụ</h2>${cats.map((c,i)=>`<div class="line"><input data-name="${i}" value="${esc(c)}" ${c==="Khác"?"disabled":""}>${c==="Khác"?"":`<button data-ren="${i}">Lưu</button><button class="alt" data-del="${i}">Xoá</button>`}</div>`).join("")}</div>
@@ -64,23 +64,30 @@ on("[data-del]",e=>{const old=cats[e.dataset.del];if(!confirm("Xoá danh mục "
 $("add").onclick=()=>{addCat($("nc").value.trim());manage()};
 $("auto").onclick=()=>{const res=$("bulk").value.split("\n").map(x=>x.trim()).filter(Boolean).map(n=>[n,classify(n)]);res.forEach(([,c])=>addCat(c));manage();$("out").innerHTML=res.map(([n,c])=>row(esc(n),esc(c))).join("")}}
 
-function newTicket(){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm"><select id="ca">${options("Khác")}</select><input id="se" placeholder="Số seri"><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><button id="ok">Lưu phiếu</button></div>`);
-let picked=false;$("ca").onchange=()=>picked=true;
+let scanned=null;
+const scan=fn=>{scanned=fn;if(window.AndroidApp)AndroidApp.scan();else{const c=prompt("Bản web không quét được. Nhập mã:");if(c)onScan(c)}};
+function onScan(c){const fn=scanned;scanned=null;if(fn&&$("view"))fn(String(c).trim())}
+function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm"><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button></div>`);
+let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;box.value=c;if(tickets.some(t=>t.serial===c))alert("Mã này đã có phiếu bảo hành")});$("ca").onchange=()=>picked=true;
 $("pr").oninput=()=>{if(picked)return;const c=classify($("pr").value);$("ca").innerHTML=options(c)+(cats.includes(c)?"":`<option selected>${esc(c)}</option>`)};
-$("ok").onclick=()=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph").value),product:$("pr").value.trim(),cat:$("ca").value,serial:$("se").value.trim(),months:parseInt($("mo").value,10),addr:$("ad").value.trim(),start:""};
+const store=printNow=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph").value),product:$("pr").value.trim(),cat:$("ca").value,serial:$("se").value.trim(),months:parseInt($("mo").value,10),addr:$("ad").value.trim(),start:""};
 if(!t.customer||!t.phone||!t.product||!(t.months>0))return alert("Nhập đủ tên khách, số điện thoại, sản phẩm và số tháng");
 let n=tickets.length+1;do{t.code="BH-"+today().replace(/-/g,"")+"-"+String(n++).padStart(3,"0")}while(tickets.some(x=>x.code===t.code));
-addCat(t.cat);tickets.unshift(t);save("tickets",tickets);ticket(t)}}
+if(t.serial&&tickets.some(x=>x.serial===t.serial)&&!confirm("Mã sản phẩm này đã có phiếu. Vẫn tạo thêm?"))return;
+addCat(t.cat);tickets.unshift(t);save("tickets",tickets);ticket(t);if(printNow)setTimeout(printTicket,300)};
+$("ok").onclick=()=>store(false);$("okp").onclick=()=>store(true)}
+const printTicket=()=>window.AndroidApp?AndroidApp.print():print();
 
 const state=t=>{if(!t.start)return "Chưa kích hoạt";const left=Math.ceil((end(t.start,t.months)-date(today()))/864e5);return left>0?"Còn "+left+" ngày":"Hết hạn"};
 function ticket(t){page(`<div class="card"><h2>Phiếu bảo hành</h2><small>${esc($("name").textContent)}</small>${row("Mã phiếu",esc(t.code))}${row("Khách hàng",esc(t.customer))}${row("Số điện thoại",esc(t.phone))}${row("Địa chỉ",esc(t.addr||"—"))}${row("Sản phẩm",esc(t.product))}${row("Danh mục",esc(t.cat))}${row("Số seri",esc(t.serial||"—"))}${row("Thời hạn",t.months+" tháng")}${row("Ngày kích hoạt",t.start?fmt(date(t.start)):"—")}${row("Hết hạn",t.start?fmt(end(t.start,t.months)):"—")}${row("Tình trạng",state(t))}<div class="sign"><span>Khách hàng ký</span><span>Cửa hàng ký</span></div>
 ${t.start?(state(t)==="Hết hạn"?"":`<button id="claim">Yêu cầu bảo hành</button>`):`<button id="act">Kích hoạt bảo hành</button>`}<button class="alt" id="print">In phiếu</button><button class="alt" id="help">Liên hệ hỗ trợ</button><button class="alt" id="b">Quay lại</button></div>`);
 if($("act"))$("act").onclick=()=>{if(!confirm("Kích hoạt bảo hành từ hôm nay?"))return;t.start=today();save("tickets",tickets);ticket(t)};
 if($("claim"))$("claim").onclick=()=>{if(orders.some(o=>o.code===t.code&&o.status==="Chờ xử lý"))return alert("Phiếu này đã có yêu cầu đang chờ");orders.unshift({type:"Nhận bảo hành",sv:t.cat,code:t.code,phone:t.phone,addr:t.addr||"",time:"",note:t.product,status:"Chờ xử lý"});save("orders",orders);list()};
-$("print").onclick=()=>window.AndroidApp?AndroidApp.print():print();$("help").onclick=sos;$("b").onclick=devices}
+$("print").onclick=printTicket;$("help").onclick=sos;$("b").onclick=devices}
 
-function look(){page(`<div class="card"><h2>Tra cứu bảo hành</h2><input id="q" placeholder="Số điện thoại hoặc mã phiếu"><button id="go">Tra cứu ngay</button><div id="out"></div></div>`);
-$("go").onclick=()=>{const q=$("q").value.replace(/\s/g,"").toUpperCase();const found=tickets.filter(t=>t.code===q||t.phone===q);if(found.length===1)return ticket(found[0]);$("out").innerHTML=found.map((t,i)=>`<button class="alt" data-f="${i}">${esc(t.product)} · ${esc(t.code)}</button>`).join("")||"<small>Không tìm thấy phiếu</small>";on("[data-f]",e=>ticket(found[e.dataset.f]))}}
+function look(){page(`<div class="card"><h2>Tra cứu bảo hành</h2><input id="q" placeholder="Số điện thoại, mã phiếu hoặc mã sản phẩm"><button class="alt" id="qr">📷 Quét mã</button><button id="go">Tra cứu ngay</button><div id="out"></div></div>`);
+const box=$("q");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;box.value=c;$("go").click()});
+$("go").onclick=()=>{const raw=$("q").value.trim(),q=$("q").value.replace(/\s/g,"").toUpperCase();const found=tickets.filter(t=>t.code===q||t.phone===q||(raw&&t.serial===raw));if(found.length===1)return ticket(found[0]);$("out").innerHTML=found.map((t,i)=>`<button class="alt" data-f="${i}">${esc(t.product)} · ${esc(t.code)}</button>`).join("")||"<small>Không tìm thấy phiếu</small>";on("[data-f]",e=>ticket(found[e.dataset.f]))}}
 
 function sos(){if(hotline)location.href="tel:"+hotline;else{alert("Nhập số hotline trong mục Tài khoản trước");account()}}
 function form(type,sv){page(`<div class="card"><h2>${type}</h2><select id="sv">${options(sv)}</select><input id="p" type="tel" placeholder="Số điện thoại" value="${esc(me().phone)}"><input id="ad" placeholder="Địa chỉ"><input id="t" type="datetime-local"><input id="n" placeholder="Mô tả lỗi"><button id="ok">Lưu yêu cầu</button><small>Chỉ lưu trên máy này, chưa gửi đi.</small></div>`);
