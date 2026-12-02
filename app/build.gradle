@@ -2,6 +2,6 @@ plugins { id "com.android.application" version "8.7.3" }
 android {
     namespace "vn.truongsinh.baohanh"
     compileSdk 35
-    defaultConfig { applicationId "vn.truongsinh.baohanh"; minSdk 24; targetSdk 34; versionCode 7; versionName "7.0" }
+    defaultConfig { applicationId "vn.truongsinh.baohanh"; minSdk 24; targetSdk 34; versionCode 8; versionName "8.0" }
 }
 dependencies { implementation "com.journeyapps:zxing-android-embedded:4.3.0"; implementation "com.google.zxing:core:3.4.1" }
