@@ -40,7 +40,7 @@ button.zalo{background:linear-gradient(135deg,#0068ff,#00a2ff);color:#fff}
 #rc .pair{display:flex;gap:2mm}#rc .pair .ln{flex:1;min-width:0}#rc .chk{display:flex;justify-content:space-around;font-style:italic;margin-top:2mm}
 #rc .sg{display:flex;justify-content:space-around;text-align:center;margin-top:2.5mm}#rc .sg div{display:flex;flex-direction:column;justify-content:space-between;min-height:19mm}
 #rc .done{margin-top:3mm}#rc .sline{border-bottom:1.5px dotted #333;width:70%;height:11mm}#rc .notes{margin-top:auto;font-style:italic;font-weight:700;font-size:9.5pt}
-#rc .gap{display:inline-block;width:28mm;border-bottom:1.5px dotted #333}#rc .gap.s{width:9mm}#rc .control{display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:1mm;margin-top:2mm;font-size:9.5pt}
+#rc .gap{display:inline-block;width:28mm;border-bottom:1.5px dotted #333}#rc .gap.s{width:9mm}#rc .control{border-top:1px solid #000;padding-top:1mm;margin-top:2mm;font-size:9.5pt}
 @media print{body.receipt .card{padding:0;margin:0;box-shadow:none;border-radius:0;overflow:visible}body.receipt .noprint{display:none}#rc{zoom:1!important}}
 </style></head><body><main>
 <header>
@@ -73,7 +73,7 @@ const staff=()=>me().role==="staff";
 const mine=list=>staff()?list:list.filter(x=>phoneOf(x.phone)===phoneOf(me().phone));
 const addCat=c=>{if(c&&!cats.some(x=>plain(x)===plain(c))){cats.splice(Math.max(cats.indexOf("Khác"),0),0,c);save("cats",cats)}};
 const options=sel=>cats.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
-const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️",nadd:"➕",nsave:"💾",ndel:"🗑️",rfind:"🔍",risave:"💾",rsave:"💾",rprint:"🖨️",rdone:"📦",redit:"✏️",rblank:"📝",rset:"⚙️"};
+const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️",nadd:"➕",nsave:"💾",ndel:"🗑️",rfind:"🔍",risave:"💾",rsave:"💾",rprint:"🖨️",rdone:"📦",redit:"✏️",rblank:"📝",rset:"⚙️",runitsave:"🏢"};
 const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Dịch vụ":"🛠️","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Nhận Bảo Hành":"📥","Biên nhận đã lập":"🧾","Thông tin in trên biên nhận":"⚙️","Lập biên nhận":"📝","Sửa biên nhận":"✏️","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰","Danh sách NCC":"🏭","Thêm NCC":"➕","Sửa NCC":"✏️"};
 const DATA_ICONS={rt:"📝",rr:"🧾",ren:"💾",del:"🗑️",done:"📦",cancel:"✖️",u:"👤",d:"📱",w:"📄",p:"🏷️"};
 const titles=()=>document.querySelectorAll("#view h2").forEach(h=>{const icon=TITLES[h.textContent];if(icon)h.insertAdjacentText("afterbegin",icon+" ")});
@@ -258,12 +258,12 @@ let added=0,changed=0;list.forEach(v=>{const id=supplierId(v),found=suppliers.fi
 save("suppliers",suppliers);alert("Thêm mới "+added+", cập nhật "+changed+" nhà cung cấp");suppliersPage()}
 // ---- Nhan bao hanh: bien nhan A4 (Lien 1 giao khach, Lien 2 luu)
 let receipts=load("receipts",[]),receiptInfo=load("receiptInfo",{});
-const KINDS=["Bảo hành","BH có phí","Đổi mới"];
+const KINDS=["Bảo hành","BH có phí","Đổi mới"],CONTROL={form:"BM-181.KD",rev:"02"};
 const orderOf=r=>orders.find(o=>o.rid===r.id);
 const receiptState=r=>{const o=orderOf(r);return o&&o.status==="Hoàn thành"?"Đã trả khách":o&&o.status==="Đã huỷ"?"Đã huỷ":r.due?"Hẹn trả "+fmt(date(r.due)):"Chưa hẹn ngày trả"};
 let receiveQuery="";
 function receivePage(){if(!staff())return home();page(`<div class="card" id="rw"><h2>Nhận Bảo Hành</h2><button id="rlive">📷 Quét QR trên phiếu bảo hành</button><button class="alt" id="rphoto">🖼️ Đọc mã từ ảnh đã chụp</button><input id="rq" placeholder="SĐT khách, mã phiếu hoặc số seri" value="${esc(receiveQuery)}"><button id="rfind">Tìm</button><div id="rres"></div></div>
-<div class="card"><h2>Biên nhận đã lập</h2><div id="rlist"></div></div><div class="card"><button class="alt" id="rblank">Lập biên nhận nhập tay</button><button class="alt" id="rset">Thông tin in trên biên nhận</button></div>`);
+<div class="card"><h2>Biên nhận đã lập</h2><div id="rlist"></div></div><div class="card"><button class="alt" id="rblank">Lập biên nhận nhập tay</button><button class="alt" id="rset">Sửa tên đơn vị, địa chỉ, dòng kiểm soát</button></div>`);
 const box=$("rw");
 const draw=()=>{const raw=$("rq").value.trim(),q=raw.replace(/\s/g,"").toUpperCase(),phone=phoneOf(raw);receiveQuery=raw;
 const hit=t=>t.code===q||t.serial===raw||(phone.length>=9&&phoneOf(t.phone||"")===phone);
@@ -277,7 +277,7 @@ got.byCode=true;
 $("rlive").onclick=()=>scan(got);$("rphoto").onclick=()=>scanPhoto(got);$("rfind").onclick=draw;$("rq").oninput=draw;
 $("rblank").onclick=()=>receiptForm(null,null);$("rset").onclick=receiptSettings;draw()}
 function receiptSettings(){const f=[["org","Tên tổ chức (dòng đầu)"],["unit","Đơn vị"],["addr","Địa chỉ"],["tel","Điện thoại"],["form","Mã biểu mẫu (dòng kiểm soát)"],["rev","Lần ban hành"]];
-page(`<div class="card"><h2>Thông tin in trên biên nhận</h2>${f.map(([k,n])=>`<small>${n}</small><input id="ri_${k}" value="${esc(receiptInfo[k]||"")}">`).join("")}<button id="risave">Lưu thông tin</button><button class="alt" id="b">Quay lại</button></div>`);
+page(`<div class="card"><h2>Thông tin in trên biên nhận</h2>${f.map(([k,n])=>`<small>${n}</small><input id="ri_${k}" value="${esc(receiptInfo[k]||CONTROL[k]||"")}">`).join("")}<button id="risave">Lưu thông tin</button><button class="alt" id="b">Quay lại</button></div>`);
 $("b").onclick=receivePage;$("risave").onclick=()=>{receiptInfo=Object.fromEntries(f.map(([k])=>[k,$("ri_"+k).value.trim()]));save("receiptInfo",receiptInfo);receivePage()}}
 function receiptForm(old,t){const year=+today().slice(0,4),next=1+Math.max(0,...receipts.filter(r=>r.year===year).map(r=>r.no));
 const r=old||{no:next,year,ticket:t?.code||"",serial:t?.serial||"",customer:t?.customer||"",addr:t?.addr||"",phone:t?.phone||"",product:t?[t.product,t.model&&"Model "+t.model,t.serial&&"Seri "+t.serial].filter(Boolean).join(" · "):"",ncc:"",problem:"",cause:"",solution:"",kind:"",received:today(),due:addDays(7),guard:"",seller:load("lastStaff","")};
@@ -307,12 +307,13 @@ ${dots("HỌ TÊN KH",r.customer)}${dots("ĐIỆN THOẠI",r.phone)}${dots("SẢ
 <div class="main"><div class="hd">${i.org?esc(i.org)+"<br>":""}ĐƠN VỊ: ${blank(i.unit)}<br><span>Địa chỉ: ${blank(i.addr)}<br>Điện thoại: ${blank(i.tel)}</span></div><h4>BIÊN NHẬN BẢO HÀNH HÀNG ĐIỆN GIA DỤNG</h4>${no}<div class="copy">(Liên 1)</div>
 ${dots("HỌ TÊN KHÁCH HÀNG",r.customer)}${dots("ĐỊA CHỈ",r.addr)}${dots("ĐIỆN THOẠI",r.phone)}${dots("SẢN PHẨM",r.product)}<div class="pair">${dots("SỐ PHIẾU BH",r.ticket)}${dots("NCC",r.ncc)}</div>${dots("TÌNH TRẠNG SẢN PHẨM",r.problem)}${dots("NGUYÊN NHÂN",r.cause)}${dots("HƯỚNG XỬ LÝ",r.solution)}${checks}${dots("NGÀY NHẬN",d(r.received))}${dots("NGÀY TRẢ",d(r.due))}${signs([["BẢO VỆ",r.guard],["NHÂN VIÊN BÁN HÀNG",r.seller],["KHÁCH HÀNG",r.customer]])}
 <div class="notes">* Phiếu có giá trị trong vòng 60 ngày kể từ ngày nhận bảo hành sản phẩm<br>* Trường hợp chưa xác định Nguyên nhân, Tình trạng sản phẩm, Hướng xử lý siêu thị phản hồi khách hàng trong vòng 3 ngày làm việc</div></div></div>
-<div class="control"><span>${blank(i.form)}</span><span>Lần ban hành ${blank(i.rev)}</span><span>Trang 1/1</span></div></div>`};
-function receiptView(r){page(`<div class="card rcwrap">${receiptPaper(r)}</div><div class="card noprint"><span class="badge">${receiptState(r)}</span>${receiptInfo.unit?"":"<small>Chưa nhập thông tin đơn vị: vào Nhận Bảo Hành, chọn Thông tin in trên biên nhận.</small>"}<button id="rprint">In phiếu A4</button>${orderOf(r)?.status==="Chờ xử lý"?'<button class="alt" id="rdone">Đã trả hàng cho khách</button>':""}<button class="alt" id="redit">Sửa biên nhận</button><button class="alt" id="b">Quay lại</button></div>`);
+<div class="control">${esc(i.form||CONTROL.form)}&ensp;lần ban hành ${esc(i.rev||CONTROL.rev)} trang 1/1</div></div>`};
+function receiptView(r){page(`<div class="card rcwrap">${receiptPaper(r)}</div><div class="card noprint"><span class="badge">${receiptState(r)}</span><small>Tên đơn vị in trên phiếu</small><input id="runit" maxlength="70" value="${esc(receiptInfo.unit||"")}"><button class="alt" id="runitsave">Cập nhật tên đơn vị</button><button id="rprint">In phiếu A4</button>${orderOf(r)?.status==="Chờ xử lý"?'<button class="alt" id="rdone">Đã trả hàng cho khách</button>':""}<button class="alt" id="redit">Sửa biên nhận</button><button class="alt" id="b">Quay lại</button></div>`);
 document.body.classList.add("receipt");const css=document.createElement("style");css.id="pg";css.textContent="@page{size:A4 landscape;margin:7mm}";document.head.appendChild(css);
 const paper=$("rc"),over=()=>[...paper.querySelectorAll(".stub,.main")].some(e=>e.scrollHeight>e.clientHeight+1);
 for(let size=10.5;over()&&size>7;){size-=.25;paper.style.fontSize=size+"pt";paper.querySelectorAll("h4,.notes,.control").forEach(e=>e.style.fontSize="inherit")}
 paper.style.zoom=Math.min(1,(paper.parentElement.clientWidth-20)/1062);
+$("runitsave").onclick=()=>{receiptInfo={...receiptInfo,unit:$("runit").value.trim()};save("receiptInfo",receiptInfo);receiptView(r)};
 $("rprint").onclick=()=>window.AndroidApp&&AndroidApp.printA4?AndroidApp.printA4():print();
 if($("rdone"))$("rdone").onclick=()=>{if(!confirm("Xác nhận đã trả hàng cho khách hôm nay?"))return;const o=orderOf(r);o.status="Hoàn thành";o.done=today();save("orders",orders);receiptView(r)};
 $("redit").onclick=()=>receiptForm(r,tickets.find(t=>t.code===r.ticket));$("b").onclick=receivePage}
