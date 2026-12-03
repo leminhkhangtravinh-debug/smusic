@@ -5,6 +5,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ContentValues;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.provider.MediaStore;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -115,6 +119,11 @@ public class MainActivity extends Activity {
                 });
             }
             @JavascriptInterface
+            public boolean backup(String name, String content) {
+                try { writeBackup(name.replaceAll("[^A-Za-z0-9._-]", "_"), content.getBytes("UTF-8")); return true; }
+                catch (Exception e) { return false; }
+            }
+            @JavascriptInterface
             public void print() {
                 runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
                         .print("Phieu bao hanh", web.createPrintDocumentAdapter("phieu"),
@@ -213,6 +222,28 @@ public class MainActivity extends Activity {
             toast("Máy chưa có Zalo, hãy chọn ứng dụng khác");
             startActivity(Intent.createChooser(send, "Gửi phiếu bảo hành"));
         }
+    }
+
+    // One file per day in Downloads (survives uninstall). Android 9 and older: app folder.
+    private synchronized void writeBackup(String name, byte[] bytes) throws Exception {
+        if (Build.VERSION.SDK_INT < 29) {
+            try (OutputStream out = new FileOutputStream(new File(getExternalFilesDir(null), name))) { out.write(bytes); }
+            return;
+        }
+        SharedPreferences prefs = getSharedPreferences("backup", MODE_PRIVATE);
+        String saved = prefs.getString(name, null);
+        if (saved != null) {
+            try (OutputStream out = getContentResolver().openOutputStream(Uri.parse(saved), "wt")) {
+                out.write(bytes);
+                return;
+            } catch (Exception gone) { /* file was deleted: create it again */ }
+        }
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+        values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) { out.write(bytes); }
+        prefs.edit().putString(name, uri.toString()).apply();
     }
 
     private void toast(String text) {
