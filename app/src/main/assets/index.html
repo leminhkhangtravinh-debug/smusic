@@ -42,7 +42,7 @@ button.zalo{background:linear-gradient(135deg,#0068ff,#00a2ff);color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(["tickets","orders","products","cats","catMonths","hotline","company","logo2"].includes(k))queueSync()};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(["tickets","orders","products","cats","catMonths","hotline","company","logo2","extras"].includes(k))queueSync();if(["tickets","orders","products","extras","catMonths"].includes(k))queueBackup()};
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const pad=n=>String(n).padStart(2,"0");
@@ -63,11 +63,13 @@ const staff=()=>me().role==="staff";
 const mine=list=>staff()?list:list.filter(x=>phoneOf(x.phone)===phoneOf(me().phone));
 const addCat=c=>{if(c&&!cats.some(x=>plain(x)===plain(c))){cats.splice(Math.max(cats.indexOf("Khác"),0),0,c);save("cats",cats)}};
 const options=sel=>cats.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
-const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾"};
+const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️"};
+const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Dịch vụ":"🛠️","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Tính năng sản phẩm":"⭐","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰"};
 const DATA_ICONS={ren:"💾",del:"🗑️",done:"📦",cancel:"✖️",u:"👤",d:"📱",w:"📄",p:"🏷️"};
+const titles=()=>document.querySelectorAll("#view h2").forEach(h=>{const icon=TITLES[h.textContent];if(icon)h.insertAdjacentText("afterbegin",icon+" ")});
 const decorate=()=>document.querySelectorAll("#view button").forEach(el=>{if(el.dataset.icon||/^\s*\p{Extended_Pictographic}/u.test(el.textContent))return;const k=Object.keys(el.dataset)[0];let icon=ICONS[el.id]||DATA_ICONS[k];
 if(k==="l")icon={active:"🟢",soon:"🔴",none:"🟡",old:"⚪"}[el.dataset.l];if(icon){el.dataset.icon=1;el.insertAdjacentText("afterbegin",icon+" ")}});
-const page=h=>{$("view").innerHTML=h;scrollTo(0,0);decorate()};
+const page=h=>{$("view").innerHTML=h;scrollTo(0,0);decorate();titles()};
 new MutationObserver(decorate).observe(document.getElementById("view"),{childList:true,subtree:true});
 function brandCard(){return `<div class="card"><h2>🧾 Mẫu phiếu bảo hành</h2><small>Logo in trên phiếu</small><input id="brandlogo" type="file" accept="image/*"><small>Tên đơn vị (mỗi dòng một tên, in góc phải)</small><textarea id="company" rows="3">${esc(load("company",""))}</textarea><button id="savebrand">Lưu mẫu phiếu</button></div>`}
 function setLogo(file){const url=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);const data=c.toDataURL("image/png");URL.revokeObjectURL(url);show(data);save("logo2",data)};i.onerror=()=>alert("Không đọc được ảnh");i.src=url}
@@ -75,8 +77,8 @@ function bindBrand(){$("brandlogo").onchange=e=>{if(e.target.files[0])setLogo(e.
 const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
 
 const catIcon=c=>{const n=plain(c);return [["com","🍚"],["chien","🍟"],["lau","🍲"],["bep","🍳"],["quat","🌀"],["den","💡"],["am,","🫖"],["binh","🫖"],["o cam","🔌"],["ban ui","👔"],["xay","🥤"],["hut bui","🧹"],["lanh","❄️"],["giat","🧺"],["tivi","📺"],["loa","🔊"],["loc nuoc","💧"],["cham soc","💇"],["muoi","🦟"],["can ","⚖️"],["vi song","♨️"]].find(([k])=>n.includes(k))?.[1]||"🔧"};
-function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid tiles">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="quote">💰 Báo giá</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}"><em>${catIcon(x)}</em>${esc(x)}</button>`).join("")}</div></div>`);
-on("[data-a]",e=>({quote:()=>form("Báo giá"),look:warranty,sos,new:()=>newTicket(),cats:manage})[e.dataset.a]());
+function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid tiles">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="feat">⭐ Tính năng SP</button><button data-a="quote">💰 Báo giá</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}"><em>${catIcon(x)}</em>${esc(x)}</button>`).join("")}</div></div>`);
+on("[data-a]",e=>({quote:()=>form("Báo giá"),look:warranty,sos,feat:featuresPage,new:()=>newTicket(),cats:manage})[e.dataset.a]());
 on("[data-s]",e=>staff()?newTicket(cats[e.dataset.s]):form("Báo giá",cats[e.dataset.s]));
 $("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!plain(cats[el.dataset.s]).includes(plain($("s").value)))}
 
@@ -110,9 +112,9 @@ return JSON.stringify({file:t.code+".pdf",company:load("company","")||$("name").
 const savePdf=t=>window.AndroidApp?AndroidApp.pdf(pdfData(t)):print();
 const sendZalo=t=>window.AndroidApp?AndroidApp.share(pdfData(t)):alert("Gửi Zalo chỉ dùng được trong app Android");
 let products=load("products",[]);
-const search=q=>{const words=plain(q).split(/\s+/).filter(Boolean);return words.length?products.filter(p=>{const t=plain(p.name+" "+p.sku+" "+p.seller+" "+(p.model||""));return words.every(w=>t.includes(w))}).slice(0,8):[]};
+const search=q=>{const words=plain(q).split(/\s+/).filter(Boolean);return words.length?allProducts().filter(p=>{const t=plain(p.name+" "+p.sku+" "+p.seller+" "+(p.model||""));return words.every(w=>t.includes(w))}).slice(0,8):[]};
 const key=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-const bySku=c=>{const k=key(c);if(!k)return;const exact=products.find(p=>key(p.sku)===k||key(p.seller)===k);if(exact)return exact;const same=products.filter(p=>key(p.model)===k);return same.length===1?same[0]:undefined};
+const bySku=c=>{const k=key(c);if(!k)return;const all=allProducts(),exact=all.find(p=>key(p.sku)===k||key(p.seller)===k);if(exact)return exact;const same=all.filter(p=>key(p.model)===k);return same.length===1?same[0]:undefined};
 async function unzip(buf){const v=new DataView(buf),out={},text=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
 let p=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i>0;i--){const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),n=v.getUint16(p+28,true),name=text.decode(new Uint8Array(buf,p+46,n)),local=v.getUint32(p+42,true);
 const start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true);out[name]=async()=>{const data=new Blob([new Uint8Array(buf,start,size)]);return method===0?data.text():new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};
@@ -129,7 +131,7 @@ async function importProducts(file){let list;try{const raw=/\.xlsx$/i.test(file.
 list=raw.filter(p=>p&&p.name&&p.cat).map(p=>({name:String(p.name),cat:String(p.cat),sku:String(p.sku||""),seller:String(p.seller||""),model:String(p.model||""),months:String(parseInt(p.months,10)||"")}))}catch{list=[]}
 if(!list.length)return alert("Không đọc được. Chọn San-pham-dien.xlsx hoặc san-pham-dien.txt (cần cột Tên sản phẩm và Danh mục)");
 try{localStorage.setItem("products",JSON.stringify(list))}catch{return alert("Không đủ bộ nhớ để lưu danh sách")}
-products=list;queueSync();list.forEach(p=>addCat(p.cat));alert("Đã nhập "+list.length+" sản phẩm");manage()}
+products=list;queueSync();queueBackup();list.forEach(p=>addCat(p.cat));alert("Đã nhập "+list.length+" sản phẩm");manage()}
 function newTicket(cat){page(`<div class="card"><h2>Tạo phiếu bảo hành</h2><input id="cu" placeholder="Tên khách hàng"><input id="ph" type="tel" placeholder="Số điện thoại"><input id="pr" placeholder="Tên sản phẩm (gõ để tìm)"><div id="sug"></div><input id="sk" placeholder="Mã SKU"><input id="md" placeholder="Model"><select id="ca">${options(cat||"Khác")}</select><input id="se" placeholder="Mã sản phẩm / số seri"><button class="alt" id="qr">📷 Quét mã QR / mã vạch</button><input id="mo" type="number" min="1" value="12" placeholder="Số tháng bảo hành"><input id="ad" placeholder="Địa chỉ"><input id="nv" placeholder="Tên nhân viên nhận bảo hành" value="${esc(load("lastStaff",me().name==="Nhân viên"?"":me().name))}"><button id="ok">Lưu phiếu</button><button id="okp">Lưu và in phiếu</button><button class="zalo" id="okz">💬 Lưu và gửi Zalo Sếp</button></div>`);
 let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnected)return;const p=bySku(c);if(p){choose(p);if([p.sku,p.seller,p.model].some(x=>key(x)===key(c))){alert("Đã nhận diện sản phẩm. Nhập thêm số seri nếu có");return}}box.value=c;if(tickets.some(t=>t.serial===c))alert("Mã này đã có phiếu bảo hành")});$("ca").onchange=()=>picked=true;
 const choose=p=>{$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat);picked=true;$("sug").innerHTML="";if(monthsOf(p))$("mo").value=monthsOf(p)};
@@ -138,7 +140,7 @@ const store=after=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph")
 if(!t.customer||!t.phone||!t.product||!(t.months>0)||!t.staffName)return alert("Nhập đủ tên khách, số điện thoại, sản phẩm, số tháng và tên nhân viên");save("lastStaff",t.staffName);
 do{t.code="BH-"+today().replace(/-/g,"")+"-"+newId().slice(-4).toUpperCase()}while(tickets.some(x=>x.code===t.code));
 if(t.serial&&tickets.some(x=>x.serial===t.serial)&&!confirm("Mã sản phẩm này đã có phiếu. Vẫn tạo thêm?"))return;
-addCat(t.cat);tickets.unshift(t);save("tickets",tickets);ticket(t);if(after)setTimeout(()=>after(t),300)};
+addCat(t.cat);if(t.sku||t.product){const known=findProduct(t.sku,t.product)||(!t.sku&&null);if(!known)upsert(null,{sku:t.sku,name:t.product,model:t.model,cat:t.cat,months:String(t.months)})}tickets.unshift(t);save("tickets",tickets);ticket(t);if(after)setTimeout(()=>after(t),300)};
 $("ok").onclick=()=>store();$("okp").onclick=()=>store(printTicket);$("okz").onclick=()=>store(sendZalo)}
 const printTicket=()=>window.AndroidApp?AndroidApp.print():print();
 
@@ -179,20 +181,22 @@ page(`<div class="card"><h2>Báo cáo phiếu bảo hành</h2>${row("Trong thán
 const set=(i,v)=>{items[i].status=v;if(v==="Hoàn thành")items[i].done=today();save("orders",orders);report()};on("[data-done]",e=>set(e.dataset.done,"Hoàn thành"));on("[data-cancel]",e=>{if(confirm("Huỷ đơn này?"))set(e.dataset.cancel,"Đã huỷ")})}
 let catMonths=load("catMonths",{});
 const monthsOf=p=>+p.months||+catMonths[p.cat]||0;
-function catalog(){let shown=50,q="",cat="";
-const groups=[...new Set(products.map(p=>p.cat))].sort();
-page(`<div class="card"><h2>Danh mục đồ điện</h2><select id="fc"><option value="">Tất cả loại (${products.length})</option>${groups.map(c=>`<option>${esc(c)}</option>`).join("")}</select><input id="fq" placeholder="Tìm tên, SKU, Model">${staff()?`<div class="line"><input id="cm" type="number" min="1" placeholder="Số tháng BH cho loại đang chọn"><button id="setm">Áp dụng</button></div><button class="alt" id="imports">Nhập danh sách từ file</button>`:""}</div><div class="card" id="tb"></div>`);
-const draw=()=>{const words=plain(q).split(/\s+/).filter(Boolean);const list=products.filter(p=>(!cat||p.cat===cat)&&words.every(w=>plain(p.name+" "+p.sku+" "+(p.model||"")).includes(w)));
-$("tb").innerHTML=list.length?`<table><tr><th>STT</th><th>SKU</th><th>Tên hàng</th><th>Thời hạn BH</th></tr>${list.slice(0,shown).map((p,i)=>`<tr data-r="${i}"><td>${i+1}</td><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${monthsOf(p)?monthsOf(p)+" tháng":"—"}</td></tr>`).join("")}</table>${list.length>shown?`<button class="alt" id="more">Xem thêm (${list.length-shown})</button>`:""}`:`<small>${products.length?"Không tìm thấy":"Chưa có sản phẩm. Bấm Nhập danh sách từ file."}</small>`;
+let catFilter={q:"",cat:""};
+function catalog(){let shown=50,q=catFilter.q,cat=catFilter.cat;
+const all=allProducts(),groups=[...new Set(all.map(p=>p.cat))].sort();
+page(`<div class="card"><h2>Danh mục đồ điện</h2><select id="fc"><option value="">Tất cả loại (${all.length})</option>${groups.map(c=>`<option>${esc(c)}</option>`).join("")}</select><input id="fq" placeholder="Tìm tên, SKU, Model">${staff()?`<div class="line"><input id="cm" type="number" min="1" placeholder="Số tháng BH cho loại đang chọn"><button id="setm">Áp dụng</button></div><button id="addp">Thêm sản phẩm thủ công</button><button class="alt" id="imports">Nhập danh sách từ file</button>`:""}</div><div class="card" id="tb"></div>`);
+const draw=()=>{const words=plain(q).split(/\s+/).filter(Boolean);const list=all.filter(p=>(!cat||p.cat===cat)&&words.every(w=>plain(p.name+" "+p.sku+" "+(p.model||"")).includes(w)));
+$("tb").innerHTML=list.length?`<table><tr><th>STT</th><th>SKU</th><th>Tên hàng</th><th>Thời hạn BH</th></tr>${list.slice(0,shown).map((p,i)=>`<tr data-r="${i}"><td>${i+1}</td><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${monthsOf(p)?monthsOf(p)+" tháng":"—"}</td></tr>`).join("")}</table>${list.length>shown?`<button class="alt" id="more">Xem thêm (${list.length-shown})</button>`:""}`:`<small>${products.length?"Không tìm thấy":"Chưa có sản phẩm. Bấm Thêm sản phẩm hoặc Nhập danh sách."}</small>`;
 if($("more"))$("more").onclick=()=>{shown+=50;draw()};
-if(staff())on("[data-r]",e=>{const p=list[e.dataset.r],v=prompt("Số tháng bảo hành cho: "+p.name,monthsOf(p)||"");if(v===null)return;p.months=parseInt(v,10)>0?String(parseInt(v,10)):"";save("products",products);draw()})};
-$("fc").onchange=()=>{cat=$("fc").value;shown=50;draw()};$("fq").oninput=()=>{q=$("fq").value;shown=50;draw()};
-if(staff()){$("imports").onclick=manage;$("setm").onclick=()=>{const n=parseInt($("cm").value,10);if(!cat||!(n>0))return alert("Chọn một loại và nhập số tháng");catMonths[cat]=n;products.forEach(p=>{if(p.cat===cat)p.months=""});save("catMonths",catMonths);save("products",products);draw()}}
+if(staff())on("[data-r]",e=>productForm(list[e.dataset.r],()=>catalog()))};
+$("fc").value=cat;$("fq").value=q;
+$("fc").onchange=()=>{cat=catFilter.cat=$("fc").value;shown=50;draw()};$("fq").oninput=()=>{q=catFilter.q=$("fq").value;shown=50;draw()};
+if(staff()){$("addp").onclick=()=>productForm(null,()=>catalog());$("imports").onclick=manage;$("setm").onclick=()=>{const n=parseInt($("cm").value,10);if(!cat||!(n>0))return alert("Chọn một loại và nhập số tháng");catMonths[cat]=n;products.forEach(p=>{if(p.cat===cat)p.months=""});extras.forEach(p=>{if(p.cat===cat)p.months=""});save("extras",extras);all.forEach(p=>{if(p.cat===cat)p.months=""});save("catMonths",catMonths);save("products",products);draw()}}
 draw()}
-function account(){page(`${syncCard()}${brandCard()}<div class="card"><h2>Tài khoản trên máy này</h2>${accounts.map((a,i)=>`<button class="${i===cur?"":"alt"}" data-u="${i}">${esc(a.name)} · ${a.role==="staff"?"Nhân viên":"Khách "+esc(a.phone)}</button>`).join("")}</div>
+function account(){page(`${syncCard()}${brandCard()}${backupCard()}<div class="card"><h2>Tài khoản trên máy này</h2>${accounts.map((a,i)=>`<button class="${i===cur?"":"alt"}" data-u="${i}">${esc(a.name)} · ${a.role==="staff"?"Nhân viên":"Khách "+esc(a.phone)}</button>`).join("")}</div>
 <div class="card"><h2>Thêm tài khoản</h2><input id="an" placeholder="Họ tên"><input id="ap" type="tel" placeholder="Số điện thoại"><select id="ar"><option value="customer">Khách hàng</option><option value="staff">Nhân viên</option></select><button id="add">Thêm</button></div>
 <div class="card"><h2>Hotline hỗ trợ</h2><input id="ah" type="tel" value="${esc(hotline)}"><button id="sh">Lưu</button></div>`);
-bindSync();bindBrand();
+bindSync();bindBrand();bindBackup();
 on("[data-u]",e=>{cur=+e.dataset.u;save("cur",cur);home()});
 $("add").onclick=()=>{const a={name:$("an").value.trim(),phone:phoneOf($("ap").value),role:$("ar").value};if(!a.name||(a.role==="customer"&&!a.phone))return alert("Nhập họ tên và số điện thoại");accounts.push(a);cur=accounts.length-1;save("accounts",accounts);save("cur",cur);home()};
 $("sh").onclick=()=>{hotline=$("ah").value.trim();save("hotline",hotline);home()}}
@@ -201,8 +205,50 @@ const show=src=>{const i=new Image();i.src=src;$("logo").querySelector("img")?.r
 $("file").onchange=e=>{if(e.target.files[0])setLogo(e.target.files[0])};
 $("name").oninput=()=>save("name2",$("name").textContent);
 {const l=load("logo2",null),n=load("name2",null);if(l)show(l);if(n)$("name").textContent=n}
+// ---- San pham them tay / sua tay (extras) ghi de len danh sach nhap tu file
+let extras=load("extras",[]);
+const idFor=p=>plain(String(p.sku||p.name)).replace(/[^a-z0-9]+/g,"-").slice(0,100)||"sp";
+function allProducts(){const map=new Map(products.map(p=>[idFor(p),p]));extras.forEach(e=>e.deleted?map.delete(e.id):map.set(e.id,{...map.get(e.id),...e}));return [...map.values()]}
+function upsert(old,changes){const p={seller:"",model:"",sku:"",months:"",features:"",...old,...changes,deleted:false},id=old&&(old.id||idFor(old))||idFor(p);p.id=id;
+const i=extras.findIndex(e=>e.id===id);i<0?extras.push(p):extras[i]=p;addCat(p.cat);save("extras",extras);return p}
+const findProduct=(sku,name)=>allProducts().find(p=>sku?key(p.sku)===key(sku):plain(p.name)===plain(name));
+function productForm(old,back){page(`<div class="card"><h2>${old?"Sửa sản phẩm":"Thêm sản phẩm"}</h2><input id="xs" placeholder="Mã SKU" value="${esc(old?.sku||"")}"><input id="xn" placeholder="Tên hàng" value="${esc(old?.name||"")}"><input id="xm" placeholder="Model" value="${esc(old?.model||"")}"><input id="xc" list="xcl" placeholder="Loại (để trống: tự phân loại)" value="${esc(old?.cat||"")}"><datalist id="xcl">${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</datalist><input id="xt" type="number" min="1" placeholder="Thời hạn BH (tháng)" value="${esc(old?.months||"")}"><textarea id="xf" rows="5" placeholder="Tính năng, mỗi dòng một ý">${esc(old?.features||"")}</textarea><button id="xsave">Lưu sản phẩm</button>${old?'<button class="alt" id="xdel">Xoá khỏi danh mục</button>':""}<button class="alt" id="b">Quay lại</button></div>`);
+$("b").onclick=back;
+$("xsave").onclick=()=>{const name=$("xn").value.trim(),sku=$("xs").value.trim();if(!name||!sku)return alert("Nhập mã SKU và tên hàng");const clash=findProduct(sku,name);
+if(clash&&(!old||idFor(clash)!==idFor(old))&&!confirm("Mã SKU này đã có: "+clash.name+". Cập nhật sản phẩm đó?"))return;
+const base=clash||old,saved=upsert(base,{sku,name,model:$("xm").value.trim(),cat:$("xc").value.trim()||classify(name),months:$("xt").value.trim(),features:$("xf").value.trim()});
+if(old&&clash&&idFor(clash)!==idFor(old))upsert(old,{}).deleted=true,save("extras",extras);back(saved)};
+if(old)$("xdel").onclick=()=>{if(!confirm("Xoá "+old.name+" khỏi danh mục?"))return;upsert(old,{}).deleted=true;save("extras",extras);back()}}
+// ---- Tinh nang san pham
+const COMMON=[["com",["Nấu cơm","Giữ ấm"]],["chien",["Chiên, nướng ít hoặc không dùng dầu","Chỉnh nhiệt độ và thời gian"]],["lau",["Nấu lẩu, đun nấu bằng điện"]],["ap suat",["Nấu, hầm nhanh bằng áp suất"]],["bep",["Đun nấu bằng điện","Chỉnh mức công suất"]],["quat",["Làm mát","Chỉnh tốc độ gió"]],["den",["Chiếu sáng"]],["am,",["Đun nước"]],["binh dun",["Đun nước"]],["o cam",["Cấp điện cho nhiều thiết bị"]],["ban ui",["Là, ủi quần áo","Chỉnh nhiệt theo loại vải"]],["xay",["Xay, ép thực phẩm"]],["hut bui",["Hút bụi, vệ sinh"]],["lo ",["Hâm, nướng thực phẩm"]],["muoi",["Diệt muỗi, côn trùng"]],["loc nuoc",["Lọc nước uống"]],["can ",["Cân và hiển thị số điện tử"]],["cham soc",["Chăm sóc cá nhân"]],["may lanh",["Làm lạnh phòng"]],["tu lanh",["Bảo quản lạnh thực phẩm"]],["giat",["Giặt, vắt quần áo"]],["tivi",["Xem truyền hình, video"]],["loa",["Phát âm thanh"]]];
+const commonOf=cat=>COMMON.find(([k])=>(plain(cat)+" ").includes(k))?.[1]||[];
+function featureDetail(p){const own=(p.features||"").split("\n").map(x=>x.trim()).filter(Boolean),list=own.length?own:commonOf(p.cat);
+page(`<div class="card"><h2>${esc(p.name)}</h2>${row("Mã SKU",esc(p.sku||"—"))}${row("Model",esc(p.model||"—"))}${row("Loại",esc(p.cat))}<p><b>${own.length?"Tính năng của mã này":"Chức năng thường có của loại hàng (chưa nhập riêng cho mã này)"}</b></p><ul>${list.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Chưa có thông tin</li>"}</ul>${staff()?'<button id="xedit">Nhập / sửa tính năng</button>':""}<button class="alt" id="b">Quay lại</button></div>`);
+$("b").onclick=featuresPage;if($("xedit"))$("xedit").onclick=()=>productForm(p,s=>s?featureDetail(s):featuresPage())}
+function featuresPage(){page(`<div class="card"><h2>Tính năng sản phẩm</h2><input id="fs" placeholder="Nhập mã SKU, tên hàng hoặc Model"><button class="alt" id="fqr">📷 Quét mã</button><div id="fl"></div></div>`);
+const box=$("fs"),draw=()=>{const words=plain(box.value).split(/\s+/).filter(Boolean),all=allProducts(),list=all.filter(p=>words.every(w=>plain(p.sku+" "+p.name+" "+(p.model||"")).includes(w))).slice(0,30);
+$("fl").innerHTML=list.map((p,i)=>`<button class="item" data-p="${i}">${esc(p.sku)} · ${esc(p.name)}</button>`).join("")||`<small>${all.length?"Không tìm thấy":"Chưa có sản phẩm trong danh mục"}</small>`;on("[data-p]",e=>featureDetail(list[e.dataset.p]))};
+box.oninput=draw;$("fqr").onclick=()=>scan(c=>{if(!box.isConnected)return;const p=bySku(c);if(p)return featureDetail(p);box.value=c;draw()});draw()}
+// ---- Sao luu
+const backupData=()=>JSON.stringify({app:"s-baohanh",at:new Date().toISOString(),tickets:tickets.filter(t=>t.code!=="BH-DEMO-001"),orders,products,extras,cats,catMonths});
+const backupName=()=>"S-BaoHanh-sao-luu-"+today()+".txt";
+let backupTimer=0;
+function autoBackup(){if(!window.AndroidApp||!AndroidApp.backup)return;if(!tickets.some(t=>t.code!=="BH-DEMO-001")&&!products.length&&!extras.length)return;
+if(AndroidApp.backup(backupName(),backupData()))localStorage.setItem("lastBackup",JSON.stringify(new Date().toLocaleString("vi-VN")))}
+function queueBackup(){clearTimeout(backupTimer);backupTimer=setTimeout(autoBackup,5000)}
+function exportBackup(){if(window.AndroidApp&&AndroidApp.backup){autoBackup();return alert("Đã sao lưu vào thư mục Tải xuống")}
+const file=new File([backupData()],backupName(),{type:"text/plain"});if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
+const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
+// Khoi phuc: chi THEM nhung gi con thieu, khong ghi de du lieu dang co
+async function restoreBackup(file){let d;try{d=JSON.parse(await file.text());if(d.app!=="s-baohanh")throw 0}catch{return alert("Đây không phải file sao lưu của S-Bảo hành")}
+let n=0;const merge=(list,more,id)=>(more||[]).forEach(x=>{if(!list.some(y=>id(y)===id(x))){list.push(x);n++}});
+merge(tickets,d.tickets,t=>t.code);merge(orders,d.orders,o=>o.id||JSON.stringify(o));merge(extras,d.extras,e=>e.id);
+if(!products.length&&d.products?.length){products=d.products;n+=products.length}(d.cats||[]).forEach(addCat);catMonths={...d.catMonths,...catMonths};
+for(const [k,v] of Object.entries({tickets,orders,products,extras,catMonths}))save(k,v);alert("Đã khôi phục thêm "+n+" mục");account()}
+function backupCard(){return `<div class="card"><h2>Sao lưu dữ liệu</h2><small>${window.AndroidApp&&AndroidApp.backup?"Tự sao lưu phiếu và danh mục vào thư mục Tải xuống. Lần gần nhất: "+esc(load("lastBackup","chưa có")):"Máy này không tự ghi file. Bấm Sao lưu ngay để lưu một bản."}</small><button id="bk">Sao lưu ngay</button><small>Khôi phục từ file sao lưu</small><input id="rs" type="file"></div>`}
+function bindBackup(){$("bk").onclick=()=>{exportBackup();if($("bk"))account()};$("rs").onclick=()=>{};$("rs").onchange=e=>{if(e.target.files[0])restoreBackup(e.target.files[0])}}
 const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["📋","DS BH",()=>devices()],["📊","Báo cáo",report],["🗂️","Danh mục",catalog],["👤","Tài khoản",account]];
 $("nav").innerHTML=tabs.map((t,i)=>`<button data-t="${i}" class="${i?"":"on"}"><em>${t[0]}</em>${t[1]}</button>`).join("");
 on("[data-t]",e=>{document.querySelectorAll("[data-t]").forEach(x=>x.className=x===e?"on":"");tabs[e.dataset.t][2]()});
-home();
+home();queueBackup();
 </script><script src="sync.js"></script></body></html>
