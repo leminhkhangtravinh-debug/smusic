@@ -25,6 +25,7 @@ button{border-radius:14px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);tra
 .grid4 em{display:block;font-style:normal;font-size:24px}
 nav{background:#ffffffee;backdrop-filter:blur(16px);border-top:1px solid #0001;padding-bottom:env(safe-area-inset-bottom)}nav button{background:none;color:#8e8e93;font-size:10px}nav button.on{color:#0a84ff;font-weight:700}nav button em{display:block;font-style:normal;font-size:20px}
 button.zalo{background:linear-gradient(135deg,#0068ff,#00a2ff);color:#fff}
+.call{display:inline-block;margin:6px 8px 4px 0;padding:6px 10px;border-radius:99px;background:#dcfce7;color:#166534;text-decoration:none;font-weight:600;font-size:13px}
 .badge{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:99px;background:#eef2ff;font-weight:700}.badge.ok{background:#dcfce7;color:#166534}.badge.soon{background:#fee2e2;color:#991b1b}
 .sheet{color:#000;background:#fff;font-size:13px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #1e3a8a;padding-bottom:8px}.top img{max-width:42%;max-height:60px;object-fit:contain}.company{text-align:right;font-weight:700;font-size:11px;color:#1e3a8a;margin-left:auto}
 .sheet h3{text-align:center;margin:10px 0 2px;font-size:18px}.code{text-align:center;font-size:12px}.info{font-size:12px;margin-top:6px}.info td:first-child{width:34%;color:#555}
@@ -42,7 +43,7 @@ button.zalo{background:linear-gradient(135deg,#0068ff,#00a2ff);color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(["tickets","orders","products","cats","catMonths","hotline","company","logo2","extras"].includes(k))queueSync();if(["tickets","orders","products","extras","catMonths"].includes(k))queueBackup()};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(["tickets","orders","products","cats","catMonths","hotline","company","logo2","extras","suppliers"].includes(k))queueSync();if(["tickets","orders","products","extras","catMonths","suppliers"].includes(k))queueBackup()};
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const pad=n=>String(n).padStart(2,"0");
@@ -63,8 +64,8 @@ const staff=()=>me().role==="staff";
 const mine=list=>staff()?list:list.filter(x=>phoneOf(x.phone)===phoneOf(me().phone));
 const addCat=c=>{if(c&&!cats.some(x=>plain(x)===plain(c))){cats.splice(Math.max(cats.indexOf("Khác"),0),0,c);save("cats",cats)}};
 const options=sel=>cats.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
-const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️"};
-const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Dịch vụ":"🛠️","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Tính năng sản phẩm":"⭐","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰"};
+const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️",nadd:"➕",nsave:"💾",ndel:"🗑️"};
+const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Dịch vụ":"🛠️","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Tính năng sản phẩm":"⭐","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰","Danh sách NCC":"🏭","Thêm NCC":"➕","Sửa NCC":"✏️"};
 const DATA_ICONS={ren:"💾",del:"🗑️",done:"📦",cancel:"✖️",u:"👤",d:"📱",w:"📄",p:"🏷️"};
 const titles=()=>document.querySelectorAll("#view h2").forEach(h=>{const icon=TITLES[h.textContent];if(icon)h.insertAdjacentText("afterbegin",icon+" ")});
 const decorate=()=>document.querySelectorAll("#view button").forEach(el=>{if(el.dataset.icon||/^\s*\p{Extended_Pictographic}/u.test(el.textContent))return;const k=Object.keys(el.dataset)[0];let icon=ICONS[el.id]||DATA_ICONS[k];
@@ -77,8 +78,8 @@ function bindBrand(){$("brandlogo").onchange=e=>{if(e.target.files[0])setLogo(e.
 const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
 
 const catIcon=c=>{const n=plain(c);return [["com","🍚"],["chien","🍟"],["lau","🍲"],["bep","🍳"],["quat","🌀"],["den","💡"],["am,","🫖"],["binh","🫖"],["o cam","🔌"],["ban ui","👔"],["xay","🥤"],["hut bui","🧹"],["lanh","❄️"],["giat","🧺"],["tivi","📺"],["loa","🔊"],["loc nuoc","💧"],["cham soc","💇"],["muoi","🦟"],["can ","⚖️"],["vi song","♨️"]].find(([k])=>n.includes(k))?.[1]||"🔧"};
-function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid tiles">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="feat">⭐ Tính năng SP</button><button data-a="quote">💰 Báo giá</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}"><em>${catIcon(x)}</em>${esc(x)}</button>`).join("")}</div></div>`);
-on("[data-a]",e=>({quote:()=>form("Báo giá"),look:warranty,sos,feat:featuresPage,new:()=>newTicket(),cats:manage})[e.dataset.a]());
+function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid tiles">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="feat">⭐ Tính năng SP</button><button data-a="ncc">🏭 Danh sách NCC</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}"><em>${catIcon(x)}</em>${esc(x)}</button>`).join("")}</div></div>`);
+on("[data-a]",e=>({ncc:suppliersPage,look:warranty,sos,feat:featuresPage,new:()=>newTicket(),cats:manage})[e.dataset.a]());
 on("[data-s]",e=>staff()?newTicket(cats[e.dataset.s]):form("Báo giá",cats[e.dataset.s]));
 $("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!plain(cats[el.dataset.s]).includes(plain($("s").value)))}
 
@@ -119,11 +120,13 @@ async function unzip(buf){const v=new DataView(buf),out={},text=new TextDecoder(
 let p=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i>0;i--){const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),n=v.getUint16(p+28,true),name=text.decode(new Uint8Array(buf,p+46,n)),local=v.getUint32(p+42,true);
 const start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true);out[name]=async()=>{const data=new Blob([new Uint8Array(buf,start,size)]);return method===0?data.text():new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};
 p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true)}return out}
-async function readXlsx(buf){const zip=await unzip(buf),xml=async n=>new DOMParser().parseFromString(await zip[n](),"application/xml"),all=(el,tag)=>[...el.getElementsByTagName(tag)];
+async function xlsxRows(buf){const zip=await unzip(buf),xml=async n=>new DOMParser().parseFromString(await zip[n](),"application/xml"),all=(el,tag)=>[...el.getElementsByTagName(tag)];
 const shared=zip["xl/sharedStrings.xml"]?all(await xml("xl/sharedStrings.xml"),"si").map(si=>all(si,"t").map(t=>t.textContent).join("")):[];
 const sheet=Object.keys(zip).filter(n=>/^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
 const rows=all(await xml(sheet),"row").map(r=>{const cells={};all(r,"c").forEach(c=>{const col=(c.getAttribute("r")||"").replace(/\d/g,""),type=c.getAttribute("t"),val=c.getElementsByTagName("v")[0];
 cells[col]=type==="s"?shared[+val?.textContent]||"":type==="inlineStr"?all(c,"t").map(t=>t.textContent).join(""):val?.textContent||""});return cells});
+return rows}
+async function readXlsx(buf){const rows=await xlsxRows(buf);
 const head=rows.shift()||{},col=(...names)=>Object.keys(head).find(k=>names.includes(plain(head[k]).trim()));
 const f={name:col("ten san pham","sku name"),cat:col("danh muc"),sku:col("teko sku","ma sku","sku"),seller:col("seller sku"),model:col("model"),months:col("thoi han bh")};
 if(!f.name||!f.cat)throw 0;return rows.map(r=>Object.fromEntries(Object.entries(f).map(([k,c])=>[k,String(r[c]||"").trim()])))}
@@ -229,11 +232,36 @@ function featuresPage(){page(`<div class="card"><h2>Tính năng sản phẩm</h2
 const box=$("fs"),draw=()=>{const words=plain(box.value).split(/\s+/).filter(Boolean),all=allProducts(),list=all.filter(p=>words.every(w=>plain(p.sku+" "+p.name+" "+(p.model||"")).includes(w))).slice(0,30);
 $("fl").innerHTML=list.map((p,i)=>`<button class="item" data-p="${i}">${esc(p.sku)} · ${esc(p.name)}</button>`).join("")||`<small>${all.length?"Không tìm thấy":"Chưa có sản phẩm trong danh mục"}</small>`;on("[data-p]",e=>featureDetail(list[e.dataset.p]))};
 box.oninput=draw;$("fqr").onclick=()=>scan(c=>{if(!box.isConnected)return;const p=bySku(c);if(p)return featureDetail(p);box.value=c;draw()});draw()}
+// ---- Nha cung cap
+let suppliers=load("suppliers",[]);
+const supplierId=s=>(plain(s.name).replace(/[^a-z0-9]+/g,"-").slice(0,100)||"ncc");
+const dial=t=>String(t).split(/[;,\/]/).map(x=>x.trim()).filter(Boolean).map(x=>`<a class="call" href="tel:${x.replace(/[^0-9+]/g,"")}">📞 ${esc(x)}</a>`).join("");
+let supplierQuery="";
+function suppliersPage(){page(`<div class="card"><h2>Danh sách NCC</h2><input id="nq" placeholder="Tìm tên NCC" value="${esc(supplierQuery)}">${staff()?'<button id="nadd">Thêm NCC</button><small>Nhập danh sách từ file Excel hoặc .txt</small><input id="nimp" type="file">':""}<small id="ncount"></small></div><div id="nl"></div>`);
+const draw=()=>{const words=plain(supplierQuery).split(/\s+/).filter(Boolean),all=suppliers.filter(s=>!s.deleted),list=all.filter(s=>words.every(w=>plain(s.name).includes(w))).sort((a,b)=>a.name.localeCompare(b.name,"vi"));
+$("ncount").textContent=list.length+" / "+all.length+" nhà cung cấp";
+$("nl").innerHTML=list.slice(0,60).map((s,i)=>`<div class="card"><b>${esc(s.name)}</b><div>${dial(s.phone)}</div><small>📍 ${esc(s.address||"—")}<br>🏷️ ${esc(s.industry||"—")}</small>${staff()?`<button class="alt" data-n="${i}">✏️ Sửa</button>`:""}</div>`).join("")+(list.length>60?'<div class="card"><small>Gõ thêm tên để thu hẹp kết quả</small></div>':"");
+on("[data-n]",e=>supplierForm(list[e.dataset.n]))};
+$("nq").oninput=()=>{supplierQuery=$("nq").value;draw()};
+if($("nadd"))$("nadd").onclick=()=>supplierForm(null);if($("nimp"))$("nimp").onchange=e=>{if(e.target.files[0])importSuppliers(e.target.files[0])};draw()}
+function supplierForm(old){page(`<div class="card"><h2>${old?"Sửa NCC":"Thêm NCC"}</h2><input id="n1" placeholder="Tên NCC" value="${esc(old?.name||"")}"><input id="n2" placeholder="Số điện thoại" value="${esc(old?.phone||"")}"><input id="n3" placeholder="Địa chỉ" value="${esc(old?.address||"")}"><input id="n4" placeholder="Ngành" value="${esc(old?.industry||"")}"><button id="nsave">Lưu NCC</button>${old?'<button class="alt" id="ndel">Xoá NCC</button>':""}<button class="alt" id="b">Quay lại</button></div>`);
+$("b").onclick=suppliersPage;
+$("nsave").onclick=()=>{const v={name:$("n1").value.trim(),phone:$("n2").value.trim(),address:$("n3").value.trim(),industry:$("n4").value.trim(),deleted:false};if(!v.name)return alert("Nhập tên NCC");
+const target=old||suppliers.find(s=>s.id===supplierId(v));if(target)Object.assign(target,v);else suppliers.push({id:supplierId(v),...v});save("suppliers",suppliers);suppliersPage()};
+if(old)$("ndel").onclick=()=>{if(!confirm("Xoá "+old.name+"?"))return;old.deleted=true;save("suppliers",suppliers);suppliersPage()}}
+async function importSuppliers(file){let list=[];try{const zip=new Uint8Array(await file.slice(0,2).arrayBuffer()).join()==="80,75";
+if(zip){const rows=await xlsxRows(await file.arrayBuffer()),head=rows.shift()||{},col=(...n)=>Object.keys(head).find(k=>n.includes(plain(head[k]).trim()));
+const f={name:col("ten ncc","ten cong ty","ten"),phone:col("sdt","so dien thoai","dien thoai"),address:col("dia chi"),industry:col("nganh","nghanh","nganh nghe")};if(!f.name)throw 0;
+list=rows.map(r=>Object.fromEntries(Object.entries(f).map(([k,c])=>[k,String(r[c]||"").trim()])))}else list=JSON.parse(await file.text());
+list=list.filter(x=>x&&x.name).map(x=>({name:String(x.name),phone:String(x.phone||""),address:String(x.address||""),industry:String(x.industry||"")}))}catch{list=[]}
+if(!list.length)return alert("Không đọc được. Cần cột Tên NCC, SĐT, Địa chỉ, Ngành");
+let added=0,changed=0;list.forEach(v=>{const id=supplierId(v),found=suppliers.find(s=>s.id===id);if(found){Object.assign(found,v,{deleted:false});changed++}else{suppliers.push({id,...v,deleted:false});added++}});
+save("suppliers",suppliers);alert("Thêm mới "+added+", cập nhật "+changed+" nhà cung cấp");suppliersPage()}
 // ---- Sao luu
-const backupData=()=>JSON.stringify({app:"s-baohanh",at:new Date().toISOString(),tickets:tickets.filter(t=>t.code!=="BH-DEMO-001"),orders,products,extras,cats,catMonths});
+const backupData=()=>JSON.stringify({app:"s-baohanh",at:new Date().toISOString(),tickets:tickets.filter(t=>t.code!=="BH-DEMO-001"),orders,products,extras,suppliers,cats,catMonths});
 const backupName=()=>"S-BaoHanh-sao-luu-"+today()+".txt";
 let backupTimer=0;
-function autoBackup(){if(!window.AndroidApp||!AndroidApp.backup)return;if(!tickets.some(t=>t.code!=="BH-DEMO-001")&&!products.length&&!extras.length)return;
+function autoBackup(){if(!window.AndroidApp||!AndroidApp.backup)return;if(!tickets.some(t=>t.code!=="BH-DEMO-001")&&!products.length&&!extras.length&&!suppliers.length)return;
 if(AndroidApp.backup(backupName(),backupData()))localStorage.setItem("lastBackup",JSON.stringify(new Date().toLocaleString("vi-VN")))}
 function queueBackup(){clearTimeout(backupTimer);backupTimer=setTimeout(autoBackup,5000)}
 function exportBackup(){if(window.AndroidApp&&AndroidApp.backup){autoBackup();return alert("Đã sao lưu vào thư mục Tải xuống")}
@@ -242,9 +270,9 @@ const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=
 // Khoi phuc: chi THEM nhung gi con thieu, khong ghi de du lieu dang co
 async function restoreBackup(file){let d;try{d=JSON.parse(await file.text());if(d.app!=="s-baohanh")throw 0}catch{return alert("Đây không phải file sao lưu của S-Bảo hành")}
 let n=0;const merge=(list,more,id)=>(more||[]).forEach(x=>{if(!list.some(y=>id(y)===id(x))){list.push(x);n++}});
-merge(tickets,d.tickets,t=>t.code);merge(orders,d.orders,o=>o.id||JSON.stringify(o));merge(extras,d.extras,e=>e.id);
+merge(tickets,d.tickets,t=>t.code);merge(orders,d.orders,o=>o.id||JSON.stringify(o));merge(extras,d.extras,e=>e.id);merge(suppliers,d.suppliers,s=>s.id);
 if(!products.length&&d.products?.length){products=d.products;n+=products.length}(d.cats||[]).forEach(addCat);catMonths={...d.catMonths,...catMonths};
-for(const [k,v] of Object.entries({tickets,orders,products,extras,catMonths}))save(k,v);alert("Đã khôi phục thêm "+n+" mục");account()}
+for(const [k,v] of Object.entries({tickets,orders,products,extras,suppliers,catMonths}))save(k,v);alert("Đã khôi phục thêm "+n+" mục");account()}
 function backupCard(){return `<div class="card"><h2>Sao lưu dữ liệu</h2><small>${window.AndroidApp&&AndroidApp.backup?"Tự sao lưu phiếu và danh mục vào thư mục Tải xuống. Lần gần nhất: "+esc(load("lastBackup","chưa có")):"Máy này không tự ghi file. Bấm Sao lưu ngay để lưu một bản."}</small><button id="bk">Sao lưu ngay</button><small>Khôi phục từ file sao lưu</small><input id="rs" type="file"></div>`}
 function bindBackup(){$("bk").onclick=()=>{exportBackup();if($("bk"))account()};$("rs").onclick=()=>{};$("rs").onchange=e=>{if(e.target.files[0])restoreBackup(e.target.files[0])}}
 const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["📋","DS BH",()=>devices()],["📊","Báo cáo",report],["🗂️","Danh mục",catalog],["👤","Tài khoản",account]];
