@@ -119,6 +119,13 @@ public class MainActivity extends Activity {
                 });
             }
             @JavascriptInterface
+            public void shareFile(String name, String base64) {
+                runOnUiThread(() -> {
+                    try { sendFile(name, Base64.decode(base64, Base64.DEFAULT)); }
+                    catch (Exception e) { toast("Không gửi được file PDF"); }
+                });
+            }
+            @JavascriptInterface
             public boolean backup(String name, String content) {
                 try { writeBackup(name.replaceAll("[^A-Za-z0-9._-]", "_"), content.getBytes("UTF-8")); return true; }
                 catch (Exception e) { return false; }
@@ -179,18 +186,18 @@ public class MainActivity extends Activity {
             block(c, paint, r.getString(0), 24, y, 100, 9, false, Layout.Alignment.ALIGN_NORMAL);
             y = block(c, paint, r.getString(1), 128, y, 268, 9, false, Layout.Alignment.ALIGN_NORMAL) + 3;
         }
-        float side = Math.max(70, Math.min(100, 455 - y));
+        float side = Math.max(70, Math.min(100, 431 - y));
         c.drawBitmap(qrBitmap(data.getString("qr"), 400), null, new RectF(210 - side / 2, y, 210 + side / 2, y + side), null);
-        String[] titles = {"KHÁCH HÀNG", "NHÂN VIÊN NHẬN BẢO HÀNH"};
+        String[] titles = {"KHÁCH HÀNG", "NHÂN VIÊN"};
         String[] names = {data.getString("customer"), data.getString("staff")};
         Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         line.setStyle(Paint.Style.STROKE);
         line.setColor(0xFF999999);
         for (int i = 0; i < 2; i++) {
             float x = 24 + i * 191;
-            c.drawRoundRect(new RectF(x, 462, x + 181, 564), 6, 6, line);
-            block(c, paint, titles[i], x, 468, 181, 9, true, Layout.Alignment.ALIGN_CENTER);
-            block(c, paint, "(Ký, ghi rõ họ tên)", x, 481, 181, 8, false, Layout.Alignment.ALIGN_CENTER);
+            c.drawRoundRect(new RectF(x, 438, x + 181, 564), 6, 6, line);
+            block(c, paint, titles[i], x, 444, 181, 9, true, Layout.Alignment.ALIGN_CENTER);
+            block(c, paint, "(Ký, ghi rõ họ tên)", x, 457, 181, 8, false, Layout.Alignment.ALIGN_CENTER);
             block(c, paint, names[i], x + 4, 538, 173, 10, true, Layout.Alignment.ALIGN_CENTER);
         }
         block(c, paint, "By Trường Sinh", 24, 572, 372, 7, false, Layout.Alignment.ALIGN_OPPOSITE);
@@ -214,10 +221,14 @@ public class MainActivity extends Activity {
     }
 
     private void sharePdf(JSONObject data) throws Exception {
+        sendFile(data.getString("file"), makePdf(data));
+    }
+
+    private void sendFile(String name, byte[] bytes) throws Exception {
         File dir = new File(getCacheDir(), "phieu");
         dir.mkdirs();
-        File file = new File(dir, data.getString("file").replaceAll("[^A-Za-z0-9._-]", "_"));
-        try (OutputStream out = new FileOutputStream(file)) { out.write(makePdf(data)); }
+        File file = new File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+        try (OutputStream out = new FileOutputStream(file)) { out.write(bytes); }
         Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", file);
         Intent send = new Intent(Intent.ACTION_SEND).setType("application/pdf")
                 .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

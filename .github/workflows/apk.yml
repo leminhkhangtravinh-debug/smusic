@@ -21,4 +21,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk BaoHanh.apk
-          gh release view baohanh-v18 >/dev/null 2>&1 || gh release create baohanh-v18 BaoHanh.apk --target "$GITHUB_SHA" --prerelease --title "Bao Hanh - ban cai thu 18" --notes "APK cai thu app bao hanh (khong phai S-Music)."
+          gh release view baohanh-v19 >/dev/null 2>&1 || gh release create baohanh-v19 BaoHanh.apk --target "$GITHUB_SHA" --prerelease --title "Bao Hanh - ban cai thu 19" --notes "APK cai thu app bao hanh (khong phai S-Music)."

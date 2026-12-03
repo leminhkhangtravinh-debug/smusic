@@ -14,8 +14,8 @@ const logo=await loadImage(d.logo);if(logo){const k=Math.min(150/logo.width,56/l
 let y=Math.max(text(d.company,180,24,216,9,true,"right","#1e3a8a"),76)+6;c.fillStyle="#1e3a8a";c.fillRect(24,y,372,1.5);
 y=text("PHIẾU BẢO HÀNH",24,y+8,372,16,true,"center");y=text("Số: "+d.code,24,y,372,9,false,"center")+6;
 d.rows.forEach(([k,v])=>{text(k,24,y,100,9);y=text(v,128,y,268,9)+3});
-const qr=await loadImage(qrImage(d.qr)),side=Math.max(70,Math.min(100,455-y));c.imageSmoothingEnabled=false;c.drawImage(qr,210-side/2,y,side,side);
-[["KHÁCH HÀNG",d.customer],["NHÂN VIÊN NHẬN BẢO HÀNH",d.staff]].forEach(([title,name],i)=>{const x=24+i*191;c.strokeStyle="#999";c.strokeRect(x,462,181,102);text(title,x,468,181,9,true,"center");text("(Ký, ghi rõ họ tên)",x,481,181,8,false,"center");text(name,x+4,544,173,10,true,"center")});
+const qr=await loadImage(qrImage(d.qr)),side=Math.max(70,Math.min(100,431-y));c.imageSmoothingEnabled=false;c.drawImage(qr,210-side/2,y,side,side);
+[["KHÁCH HÀNG",d.customer],["NHÂN VIÊN",d.staff]].forEach(([title,name],i)=>{const x=24+i*191;c.strokeStyle="#999";c.strokeRect(x,438,181,126);text(title,x,444,181,9,true,"center");text("(Ký, ghi rõ họ tên)",x,457,181,8,false,"center");text(name,x+4,544,173,10,true,"center")});
 text("By Trường Sinh",24,574,372,7,false,"right","#777");return cv}
 // File PDF mot trang A5 chua anh JPEG cua phieu
 function toPdf(cv){const jpg=atob(cv.toDataURL("image/jpeg",.92).split(",")[1]),stream="q 420 0 0 595 0 0 cm /I Do Q";
@@ -33,7 +33,11 @@ const close=()=>{if(closed)return;closed=true;(running?reader.stop():Promise.res
 reader.start({facingMode:"environment"},{fps:10},code=>{if(closed)return;close();onScan(code)},()=>{}).then(()=>{running=true;if(closed)reader.stop().finally(()=>box.remove())}).catch(()=>{close();alert("Không mở được camera. Hãy cho phép quyền Camera, hoặc dùng Đọc mã từ ảnh.")})}
 function scanPhoto(){const input=el("input",{type:"file",accept:"image/*",hidden:true},document.body),holder=el("div",{id:"web-photo",hidden:true},document.body);
 input.onchange=async()=>{try{const code=await new Html5Qrcode(holder.id).scanFile(input.files[0],false);onScan(code)}catch(e){alert("Không đọc được mã. Chụp gần hơn, rõ nét và đủ sáng.")}input.remove();holder.remove()};input.click()}
-window.AndroidApp={scan,scanPhoto,qr:text=>{try{return qrImage(text)}catch(e){return""}},pdf:json=>sendPdf(json,"📤 Lưu / chia sẻ PDF"),share:json=>sendPdf(json,"💬 Gửi qua Zalo"),print:()=>window.print(),printA4:()=>window.print(),makePdfBytes:async json=>toPdf(await draw(JSON.parse(json)))};
+function shareFile(name,base64){const file=new File([Uint8Array.from(atob(base64),ch=>ch.charCodeAt(0))],name,{type:"application/pdf"}),box=overlay();
+el("h2",{textContent:name},box);
+if(navigator.canShare&&navigator.canShare({files:[file]}))el("button",{textContent:"💬 Gửi qua Zalo",onclick:()=>navigator.share({files:[file]}).then(()=>box.remove()).catch(()=>{})},box);
+el("a",{textContent:"📄 Mở / tải file PDF",href:URL.createObjectURL(file),download:name,target:"_blank"},box);closeButton(box,()=>box.remove())}
+window.AndroidApp={shareFile,scan,scanPhoto,qr:text=>{try{return qrImage(text)}catch(e){return""}},pdf:json=>sendPdf(json,"📤 Lưu / chia sẻ PDF"),share:json=>sendPdf(json,"💬 Gửi qua Zalo"),print:()=>window.print(),printA4:()=>window.print(),makePdfBytes:async json=>toPdf(await draw(JSON.parse(json)))};
 el("style",{textContent:".web-overlay{position:fixed;inset:0;z-index:99;background:#f2f2f7;padding:calc(env(safe-area-inset-top) + 20px) 16px;overflow:auto;text-align:center}.web-overlay a{display:block;margin-top:14px;font-weight:700}#web-reader{width:100%;max-width:420px;margin:auto}header{padding-top:env(safe-area-inset-top)}@media print{.web-overlay{display:none}}"},document.head);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
