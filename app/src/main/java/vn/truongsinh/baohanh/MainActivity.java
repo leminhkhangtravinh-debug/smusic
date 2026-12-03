@@ -147,6 +147,14 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    // Nut/vuot Back cua dien thoai: lui mot man hinh trong app, o menu chinh thi thoat
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.goBack ? goBack() : false", handled -> {
+            if (!"true".equals(handled)) MainActivity.super.onBackPressed();
+        });
+    }
+
     private Bitmap qrBitmap(String text, int size) throws WriterException {
         Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
         hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
