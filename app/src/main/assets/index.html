@@ -33,6 +33,15 @@ button.zalo{background:linear-gradient(135deg,#0068ff,#00a2ff);color:#fff}
 .big{font-size:44px;font-weight:700;color:#16a34a}.item{text-align:left;background:#f2f6ff;color:#14213d;border-left:6px solid #94a3b8}.item.ok{background:#dcfce7;border-color:#16a34a}.item.soon{background:#fee2e2;border-color:#dc2626;color:#991b1b}.good{color:#16a34a}.bad{color:#dc2626}.qr{text-align:center;margin-top:10px}.qr img{width:180px;height:180px;display:block;margin:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #e5eaf2;padding:6px 3px;text-align:left;vertical-align:top;word-break:break-word}
 @page{size:A5;margin:8mm}
 @media print{header,nav,#view button,.noprint{display:none}body{background:#fff}main{padding:0;max-width:none}.card{padding:0;margin:0}.sheet{font-size:11px}.sheet h3{margin:6px 0 0;font-size:16px}.info{font-size:10.5px}.info td{padding:3px 2px}.sheet .qr{margin-top:4px}.sheet .qr img{width:84px;height:84px}.sheet .qr small{font-size:8px}.signs{margin-top:6px;break-inside:avoid}.signs i{height:36px}.author{margin-top:3px}.card{box-shadow:none}.sign{display:flex;justify-content:space-between;padding:24px 8px 70px}}
+.rcwrap{padding:10px;overflow:hidden}#rc{width:281mm;height:190mm;display:flex;flex-direction:column;background:#fff;color:#000;font:10.5pt/1.35 "Times New Roman",serif;text-align:left}
+#rc .halves{flex:1;display:flex;min-height:0}#rc .stub{width:39%;padding-right:6mm;border-right:1.5px dashed #555}#rc .main{flex:1;padding-left:6mm;display:flex;flex-direction:column}
+#rc .hd{font-weight:700}#rc .hd span{font-weight:400}#rc h4{margin:1.5mm 0 0;text-align:center;font-size:11pt}#rc .no{text-align:center;font-weight:700}#rc .no u{padding:0 6mm}#rc .copy{text-align:center;font-style:italic}
+#rc .ln{display:flex;align-items:flex-end;gap:2mm;margin-top:1.7mm}#rc .ln b{white-space:nowrap}#rc .ln span{flex:1;min-width:0;min-height:1.35em;border-bottom:1.5px dotted #333;overflow-wrap:anywhere}#rc .ln.two{flex-wrap:wrap}#rc .ln.two span{flex-basis:100%;min-height:2.7em}
+#rc .pair{display:flex;gap:2mm}#rc .pair .ln{flex:1;min-width:0}#rc .chk{display:flex;justify-content:space-around;font-style:italic;margin-top:2mm}
+#rc .sg{display:flex;justify-content:space-around;text-align:center;margin-top:2.5mm}#rc .sg div{display:flex;flex-direction:column;justify-content:space-between;min-height:19mm}
+#rc .done{margin-top:3mm}#rc .sline{border-bottom:1.5px dotted #333;width:70%;height:11mm}#rc .notes{margin-top:auto;font-style:italic;font-weight:700;font-size:9.5pt}
+#rc .gap{display:inline-block;width:28mm;border-bottom:1.5px dotted #333}#rc .gap.s{width:9mm}#rc .control{display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:1mm;margin-top:2mm;font-size:9.5pt}
+@media print{body.receipt .card{padding:0;margin:0;box-shadow:none;border-radius:0;overflow:visible}body.receipt .noprint{display:none}#rc{zoom:1!important}}
 </style></head><body><main>
 <header>
 <label id="logo">Chạm để gắn logo<input id="file" type="file" accept="image/*" hidden></label>
@@ -43,7 +52,7 @@ button.zalo{background:linear-gradient(135deg,#0068ff,#00a2ff);color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(["tickets","orders","products","cats","catMonths","hotline","company","logo2","extras","suppliers"].includes(k))queueSync();if(["tickets","orders","products","extras","catMonths","suppliers"].includes(k))queueBackup()};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(["tickets","orders","products","cats","catMonths","hotline","company","logo2","extras","suppliers","receipts","receiptInfo"].includes(k))queueSync();if(["tickets","orders","products","extras","catMonths","suppliers","receipts","receiptInfo"].includes(k))queueBackup()};
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const pad=n=>String(n).padStart(2,"0");
@@ -64,13 +73,13 @@ const staff=()=>me().role==="staff";
 const mine=list=>staff()?list:list.filter(x=>phoneOf(x.phone)===phoneOf(me().phone));
 const addCat=c=>{if(c&&!cats.some(x=>plain(x)===plain(c))){cats.splice(Math.max(cats.indexOf("Khác"),0),0,c);save("cats",cats)}};
 const options=sel=>cats.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
-const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️",nadd:"➕",nsave:"💾",ndel:"🗑️"};
-const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Dịch vụ":"🛠️","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Tính năng sản phẩm":"⭐","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰","Danh sách NCC":"🏭","Thêm NCC":"➕","Sửa NCC":"✏️"};
-const DATA_ICONS={ren:"💾",del:"🗑️",done:"📦",cancel:"✖️",u:"👤",d:"📱",w:"📄",p:"🏷️"};
+const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️",nadd:"➕",nsave:"💾",ndel:"🗑️",rfind:"🔍",risave:"💾",rsave:"💾",rprint:"🖨️",rdone:"📦",redit:"✏️",rblank:"📝",rset:"⚙️"};
+const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Dịch vụ":"🛠️","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Nhận Bảo Hành":"📥","Biên nhận đã lập":"🧾","Thông tin in trên biên nhận":"⚙️","Lập biên nhận":"📝","Sửa biên nhận":"✏️","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰","Danh sách NCC":"🏭","Thêm NCC":"➕","Sửa NCC":"✏️"};
+const DATA_ICONS={rt:"📝",rr:"🧾",ren:"💾",del:"🗑️",done:"📦",cancel:"✖️",u:"👤",d:"📱",w:"📄",p:"🏷️"};
 const titles=()=>document.querySelectorAll("#view h2").forEach(h=>{const icon=TITLES[h.textContent];if(icon)h.insertAdjacentText("afterbegin",icon+" ")});
 const decorate=()=>document.querySelectorAll("#view button").forEach(el=>{if(el.dataset.icon||/^\s*\p{Extended_Pictographic}/u.test(el.textContent))return;const k=Object.keys(el.dataset)[0];let icon=ICONS[el.id]||DATA_ICONS[k];
 if(k==="l")icon={active:"🟢",soon:"🔴",none:"🟡",old:"⚪"}[el.dataset.l];if(icon){el.dataset.icon=1;el.insertAdjacentText("afterbegin",icon+" ")}});
-const page=h=>{$("view").innerHTML=h;scrollTo(0,0);decorate();titles()};
+const page=h=>{document.body.classList.remove("receipt");$("pg")?.remove();$("view").innerHTML=h;scrollTo(0,0);decorate();titles()};
 new MutationObserver(decorate).observe(document.getElementById("view"),{childList:true,subtree:true});
 function brandCard(){return `<div class="card"><h2>🧾 Mẫu phiếu bảo hành</h2><small>Logo in trên phiếu</small><input id="brandlogo" type="file" accept="image/*"><small>Tên đơn vị (mỗi dòng một tên, in góc phải)</small><textarea id="company" rows="3">${esc(load("company",""))}</textarea><button id="savebrand">Lưu mẫu phiếu</button></div>`}
 function setLogo(file){const url=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);const data=c.toDataURL("image/png");URL.revokeObjectURL(url);show(data);save("logo2",data)};i.onerror=()=>alert("Không đọc được ảnh");i.src=url}
@@ -78,8 +87,8 @@ function bindBrand(){$("brandlogo").onchange=e=>{if(e.target.files[0])setLogo(e.
 const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
 
 const catIcon=c=>{const n=plain(c);return [["com","🍚"],["chien","🍟"],["lau","🍲"],["bep","🍳"],["quat","🌀"],["den","💡"],["am,","🫖"],["binh","🫖"],["o cam","🔌"],["ban ui","👔"],["xay","🥤"],["hut bui","🧹"],["lanh","❄️"],["giat","🧺"],["tivi","📺"],["loa","🔊"],["loc nuoc","💧"],["cham soc","💇"],["muoi","🦟"],["can ","⚖️"],["vi song","♨️"]].find(([k])=>n.includes(k))?.[1]||"🔧"};
-function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid tiles">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button><button data-a="feat">⭐ Tính năng SP</button><button data-a="ncc">🏭 Danh sách NCC</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}"><em>${catIcon(x)}</em>${esc(x)}</button>`).join("")}</div></div>`);
-on("[data-a]",e=>({ncc:suppliersPage,look:warranty,sos,feat:featuresPage,new:()=>newTicket(),cats:manage})[e.dataset.a]());
+function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid tiles">${staff()?`<button data-a="new">🧾 Tạo phiếu BH</button>`:""}<button data-a="sos">📞 Gọi khẩn</button><button data-a="look">🛡️ Bảo hành</button>${staff()?`<button data-a="recv">📥 Nhận Bảo Hành</button>`:""}<button data-a="ncc">🏭 Danh sách NCC</button>${staff()?`<button data-a="cats">🗂️ Danh mục</button>`:""}</div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}"><em>${catIcon(x)}</em>${esc(x)}</button>`).join("")}</div></div>`);
+on("[data-a]",e=>({ncc:suppliersPage,look:warranty,sos,recv:receivePage,new:()=>newTicket(),cats:manage})[e.dataset.a]());
 on("[data-s]",e=>staff()?newTicket(cats[e.dataset.s]):form("Báo giá",cats[e.dataset.s]));
 $("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!plain(cats[el.dataset.s]).includes(plain($("s").value)))}
 
@@ -102,7 +111,7 @@ $("res").innerHTML=list.map((t,i)=>`<button class="alt" data-w="${i}">Xem phiế
 on("[data-w]",e=>ticket(list[e.dataset.w]));if($("make"))$("make").onclick=()=>{newTicket();const box=$("se");const p=bySku(raw);if(p){$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat);if(monthsOf(p))$("mo").value=monthsOf(p)}else box.value=raw}};
 $("live").onclick=()=>scan(found);$("photo").onclick=()=>scanPhoto(found);$("find").onclick=()=>found($("code").value.trim())}
 function onScan(c){const fn=scanned;scanned=null;const text=String(c).trim();
-if(text.startsWith("S-BAOHANH")){const code=(text.split("\n")[1]||"").replace("Mã phiếu: ","").trim(),t=mine(tickets).find(x=>x.code===code);if(t)return ticket(t);
+if(text.startsWith("S-BAOHANH")){const code=(text.split("\n")[1]||"").replace("Mã phiếu: ","").trim(),t=mine(tickets).find(x=>x.code===code);if(fn?.byCode&&t)return fn(code);if(t)return ticket(t);
 return page(`<div class="card"><h2>Thông tin trên mã QR</h2>${text.split("\n").slice(1).map(l=>`<div class="row"><span>${esc(l)}</span></div>`).join("")}<small>Máy này không có dữ liệu phiếu. Thông tin trên lấy từ mã QR, cần đối chiếu với cửa hàng.</small></div>`)}
 if(fn&&$("view"))fn(text)}
 const qrText=t=>["S-BAOHANH","Mã phiếu: "+t.code,"Sản phẩm: "+t.product,"SKU: "+(t.sku||"—"),"Model: "+(t.model||"—"),"Số seri: "+(t.serial||"—"),"Thời hạn: "+t.months+" tháng","Kích hoạt: "+(t.start?fmt(date(t.start)):"chưa"),"Hết hạn: "+(t.start?fmt(end(t.start,t.months)):"—")].join("\n");
@@ -222,16 +231,6 @@ if(clash&&(!old||idFor(clash)!==idFor(old))&&!confirm("Mã SKU này đã có: "+
 const base=clash||old,saved=upsert(base,{sku,name,model:$("xm").value.trim(),cat:$("xc").value.trim()||classify(name),months:$("xt").value.trim(),features:$("xf").value.trim()});
 if(old&&clash&&idFor(clash)!==idFor(old))upsert(old,{}).deleted=true,save("extras",extras);back(saved)};
 if(old)$("xdel").onclick=()=>{if(!confirm("Xoá "+old.name+" khỏi danh mục?"))return;upsert(old,{}).deleted=true;save("extras",extras);back()}}
-// ---- Tinh nang san pham
-const COMMON=[["com",["Nấu cơm","Giữ ấm"]],["chien",["Chiên, nướng ít hoặc không dùng dầu","Chỉnh nhiệt độ và thời gian"]],["lau",["Nấu lẩu, đun nấu bằng điện"]],["ap suat",["Nấu, hầm nhanh bằng áp suất"]],["bep",["Đun nấu bằng điện","Chỉnh mức công suất"]],["quat",["Làm mát","Chỉnh tốc độ gió"]],["den",["Chiếu sáng"]],["am,",["Đun nước"]],["binh dun",["Đun nước"]],["o cam",["Cấp điện cho nhiều thiết bị"]],["ban ui",["Là, ủi quần áo","Chỉnh nhiệt theo loại vải"]],["xay",["Xay, ép thực phẩm"]],["hut bui",["Hút bụi, vệ sinh"]],["lo ",["Hâm, nướng thực phẩm"]],["muoi",["Diệt muỗi, côn trùng"]],["loc nuoc",["Lọc nước uống"]],["can ",["Cân và hiển thị số điện tử"]],["cham soc",["Chăm sóc cá nhân"]],["may lanh",["Làm lạnh phòng"]],["tu lanh",["Bảo quản lạnh thực phẩm"]],["giat",["Giặt, vắt quần áo"]],["tivi",["Xem truyền hình, video"]],["loa",["Phát âm thanh"]]];
-const commonOf=cat=>COMMON.find(([k])=>(plain(cat)+" ").includes(k))?.[1]||[];
-function featureDetail(p){const own=(p.features||"").split("\n").map(x=>x.trim()).filter(Boolean),list=own.length?own:commonOf(p.cat);
-page(`<div class="card"><h2>${esc(p.name)}</h2>${row("Mã SKU",esc(p.sku||"—"))}${row("Model",esc(p.model||"—"))}${row("Loại",esc(p.cat))}<p><b>${own.length?"Tính năng của mã này":"Chức năng thường có của loại hàng (chưa nhập riêng cho mã này)"}</b></p><ul>${list.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Chưa có thông tin</li>"}</ul>${staff()?'<button id="xedit">Nhập / sửa tính năng</button>':""}<button class="alt" id="b">Quay lại</button></div>`);
-$("b").onclick=featuresPage;if($("xedit"))$("xedit").onclick=()=>productForm(p,s=>s?featureDetail(s):featuresPage())}
-function featuresPage(){page(`<div class="card"><h2>Tính năng sản phẩm</h2><input id="fs" placeholder="Nhập mã SKU, tên hàng hoặc Model"><button class="alt" id="fqr">📷 Quét mã</button><div id="fl"></div></div>`);
-const box=$("fs"),draw=()=>{const words=plain(box.value).split(/\s+/).filter(Boolean),all=allProducts(),list=all.filter(p=>words.every(w=>plain(p.sku+" "+p.name+" "+(p.model||"")).includes(w))).slice(0,30);
-$("fl").innerHTML=list.map((p,i)=>`<button class="item" data-p="${i}">${esc(p.sku)} · ${esc(p.name)}</button>`).join("")||`<small>${all.length?"Không tìm thấy":"Chưa có sản phẩm trong danh mục"}</small>`;on("[data-p]",e=>featureDetail(list[e.dataset.p]))};
-box.oninput=draw;$("fqr").onclick=()=>scan(c=>{if(!box.isConnected)return;const p=bySku(c);if(p)return featureDetail(p);box.value=c;draw()});draw()}
 // ---- Nha cung cap
 let suppliers=load("suppliers",[]);
 const supplierId=s=>(plain(s.name).replace(/[^a-z0-9]+/g,"-").slice(0,100)||"ncc");
@@ -257,11 +256,71 @@ list=list.filter(x=>x&&x.name).map(x=>({name:String(x.name),phone:String(x.phone
 if(!list.length)return alert("Không đọc được. Cần cột Tên NCC, SĐT, Địa chỉ, Ngành");
 let added=0,changed=0;list.forEach(v=>{const id=supplierId(v),found=suppliers.find(s=>s.id===id);if(found){Object.assign(found,v,{deleted:false});changed++}else{suppliers.push({id,...v,deleted:false});added++}});
 save("suppliers",suppliers);alert("Thêm mới "+added+", cập nhật "+changed+" nhà cung cấp");suppliersPage()}
+// ---- Nhan bao hanh: bien nhan A4 (Lien 1 giao khach, Lien 2 luu)
+let receipts=load("receipts",[]),receiptInfo=load("receiptInfo",{});
+const KINDS=["Bảo hành","BH có phí","Đổi mới"];
+const orderOf=r=>orders.find(o=>o.rid===r.id);
+const receiptState=r=>{const o=orderOf(r);return o&&o.status==="Hoàn thành"?"Đã trả khách":o&&o.status==="Đã huỷ"?"Đã huỷ":r.due?"Hẹn trả "+fmt(date(r.due)):"Chưa hẹn ngày trả"};
+let receiveQuery="";
+function receivePage(){if(!staff())return home();page(`<div class="card" id="rw"><h2>Nhận Bảo Hành</h2><button id="rlive">📷 Quét QR trên phiếu bảo hành</button><button class="alt" id="rphoto">🖼️ Đọc mã từ ảnh đã chụp</button><input id="rq" placeholder="SĐT khách, mã phiếu hoặc số seri" value="${esc(receiveQuery)}"><button id="rfind">Tìm</button><div id="rres"></div></div>
+<div class="card"><h2>Biên nhận đã lập</h2><div id="rlist"></div></div><div class="card"><button class="alt" id="rblank">Lập biên nhận nhập tay</button><button class="alt" id="rset">Thông tin in trên biên nhận</button></div>`);
+const box=$("rw");
+const draw=()=>{const raw=$("rq").value.trim(),q=raw.replace(/\s/g,"").toUpperCase(),phone=phoneOf(raw);receiveQuery=raw;
+const hit=t=>t.code===q||t.serial===raw||(phone.length>=9&&phoneOf(t.phone||"")===phone);
+const found=raw?tickets.filter(hit):[];
+$("rres").innerHTML=found.map((t,i)=>`<button class="item ${level(t)}" data-rt="${i}">${esc(t.product)}<br><small>${esc(t.code)} · ${esc(t.customer)} · ${esc(t.phone)} · ${state(t)}</small></button>`).join("")||(raw?"<small>Không tìm thấy phiếu bảo hành. Có thể lập biên nhận nhập tay.</small>":"");
+const mineList=receipts.filter(r=>!raw||r.ticket===q||r.serial===raw||(phone.length>=3&&phoneOf(r.phone).includes(phone))||found.some(t=>t.code===r.ticket)).sort((a,b)=>b.year-a.year||b.no-a.no).slice(0,30);
+$("rlist").innerHTML=mineList.map((r,i)=>`<button class="item" data-rr="${i}">Số ${r.no}/${r.year} · ${esc(r.customer)}<br><small>${esc(r.product)} · ${esc(r.phone)} · ${receiptState(r)}</small></button>`).join("")||"<small>Chưa có biên nhận</small>";
+on("[data-rt]",e=>receiptForm(null,found[e.dataset.rt]));on("[data-rr]",e=>receiptView(mineList[e.dataset.rr]))};
+const got=value=>{if(!box.isConnected||!value)return;$("rq").value=value;draw();const q=value.replace(/\s/g,"").toUpperCase(),list=tickets.filter(t=>t.code===q||t.serial===value);if(list.length===1)receiptForm(null,list[0])};
+got.byCode=true;
+$("rlive").onclick=()=>scan(got);$("rphoto").onclick=()=>scanPhoto(got);$("rfind").onclick=draw;$("rq").oninput=draw;
+$("rblank").onclick=()=>receiptForm(null,null);$("rset").onclick=receiptSettings;draw()}
+function receiptSettings(){const f=[["org","Tên tổ chức (dòng đầu)"],["unit","Đơn vị"],["addr","Địa chỉ"],["tel","Điện thoại"],["form","Mã biểu mẫu (dòng kiểm soát)"],["rev","Lần ban hành"]];
+page(`<div class="card"><h2>Thông tin in trên biên nhận</h2>${f.map(([k,n])=>`<small>${n}</small><input id="ri_${k}" value="${esc(receiptInfo[k]||"")}">`).join("")}<button id="risave">Lưu thông tin</button><button class="alt" id="b">Quay lại</button></div>`);
+$("b").onclick=receivePage;$("risave").onclick=()=>{receiptInfo=Object.fromEntries(f.map(([k])=>[k,$("ri_"+k).value.trim()]));save("receiptInfo",receiptInfo);receivePage()}}
+function receiptForm(old,t){const year=+today().slice(0,4),next=1+Math.max(0,...receipts.filter(r=>r.year===year).map(r=>r.no));
+const r=old||{no:next,year,ticket:t?.code||"",serial:t?.serial||"",customer:t?.customer||"",addr:t?.addr||"",phone:t?.phone||"",product:t?[t.product,t.model&&"Model "+t.model,t.serial&&"Seri "+t.serial].filter(Boolean).join(" · "):"",ncc:"",problem:"",cause:"",solution:"",kind:"",received:today(),due:addDays(7),guard:"",seller:load("lastStaff","")};
+const input=(id,label,value,extra="")=>`<small>${label}</small><input id="${id}" value="${esc(value)}" ${extra}>`;
+page(`<div class="card"><h2>${old?"Sửa biên nhận":"Lập biên nhận"}</h2>${t?`<span class="badge ${level(t)}">Phiếu BH: ${state(t)}</span>`:""}
+${input("f_no","Số biên nhận (/"+r.year+")",r.no,'type="number" min="1"')}${input("f_customer","Họ tên khách hàng",r.customer,'maxlength="60"')}${input("f_addr","Địa chỉ",r.addr,'maxlength="110"')}${input("f_phone","Điện thoại",r.phone,'type="tel" maxlength="20"')}${input("f_product","Sản phẩm",r.product,'maxlength="120"')}${input("f_ticket","Số phiếu BH",r.ticket,'maxlength="40"')}${input("f_ncc","NCC",r.ncc,'list="nccl" maxlength="70"')}<datalist id="nccl">${suppliers.filter(s=>!s.deleted).map(s=>`<option value="${esc(s.name)}">`).join("")}</datalist>
+${input("f_problem","Tình trạng sản phẩm",r.problem,'maxlength="140"')}${input("f_cause","Nguyên nhân",r.cause,'maxlength="100"')}${input("f_solution","Hướng xử lý",r.solution,'maxlength="100"')}<select id="f_kind"><option value="">Chưa xác định hình thức</option>${KINDS.map(k=>`<option ${k===r.kind?"selected":""}>${k}</option>`).join("")}</select>
+${input("f_received","Ngày nhận",r.received,'type="date"')}${input("f_due","Ngày trả (hẹn khách)",r.due,'type="date"')}${input("f_guard","Bảo vệ",r.guard,'maxlength="30"')}${input("f_seller","Nhân viên bán hàng",r.seller,'maxlength="30"')}
+<button id="rsave">Lưu biên nhận</button><button class="alt" id="b">Quay lại</button></div>`);
+$("b").onclick=()=>old?receiptView(old):receivePage();
+$("rsave").onclick=()=>{const v={};["no","customer","addr","phone","product","ticket","ncc","problem","cause","solution","kind","received","due","guard","seller"].forEach(k=>v[k]=$("f_"+k).value.trim());v.no=parseInt(v.no,10);
+if(!(v.no>0)||!v.customer||!v.phone||!v.product||!v.received)return alert("Nhập đủ số biên nhận, tên khách, điện thoại, sản phẩm và ngày nhận");
+if(v.due&&v.due<v.received)return alert("Ngày trả không được trước ngày nhận");
+if(receipts.some(x=>x!==old&&x.year===r.year&&x.no===v.no)&&!confirm("Số "+v.no+"/"+r.year+" đã có. Vẫn dùng số này?"))return;
+const target=Object.assign(old||{...r,id:newId()},v);if(!old)receipts.unshift(target);save("receipts",receipts);if(v.seller)save("lastStaff",v.seller);
+let o=orderOf(target)||(!old&&target.ticket&&orders.find(x=>!x.rid&&x.code===target.ticket&&x.status==="Chờ xử lý"));
+if(!o){o={type:"Nhận bảo hành",status:"Chờ xử lý",time:""};orders.unshift(o)}
+Object.assign(o,{rid:target.id,due:target.due,sv:tickets.find(x=>x.code===target.ticket)?.cat||classify(target.product),code:target.ticket,phone:target.phone,addr:target.addr,note:target.product});save("orders",orders);receiptView(target)}}
+const dots=(label,value,cls="")=>`<div class="ln ${cls}"><b>${label}:</b><span>${esc(value)}</span></div>`;
+const receiptPaper=r=>{const i=receiptInfo,o=orderOf(r),back=o&&o.status==="Hoàn thành"?o.done:"",d=s=>s?fmt(date(s)):"";
+const blank=v=>v?esc(v):'<i class="gap"></i>',no=`<div class="no">SỐ: <u>${r.no}</u>/${r.year}</div>`;
+const checks=`<div class="chk">${KINDS.map(k=>`<span>${r.kind===k?"☒":"☐"} ${k}</span>`).join("")}</div>`;
+const signs=list=>`<div class="sg">${list.map(([t,n])=>`<div><b>${t}</b><span>${esc(n)}</span></div>`).join("")}</div>`;
+return `<div id="rc"><div class="halves"><div class="stub"><div class="hd">ĐƠN VỊ: ${blank(i.unit)}</div><h4>BIÊN NHẬN BẢO HÀNH HÀNG ĐIỆN GIA DỤNG</h4>${no}<div class="copy">(Liên 2)</div>
+${dots("HỌ TÊN KH",r.customer)}${dots("ĐIỆN THOẠI",r.phone)}${dots("SẢN PHẨM",r.product)}${dots("SỐ PHIẾU BH",r.ticket)}${dots("NCC",r.ncc)}${dots("TÌNH TRẠNG SẢN PHẨM",r.problem,"two")}${dots("NGUYÊN NHÂN",r.cause)}${dots("HƯỚNG XỬ LÝ",r.solution)}${checks}${dots("NGÀY NHẬN",d(r.received))}${dots("NGÀY TRẢ",d(r.due))}${signs([["BẢO VỆ",r.guard],["NV BÁN HÀNG",r.seller]])}
+<div class="done"><b>${back?"☒":"☐"} ĐÃ TRẢ HÀNG CHO KHÁCH</b><div>Ngày trả: ${back?d(back):'<i class="gap s"></i>/<i class="gap s"></i>/20…'}</div><div>Xác nhận khách hàng <em>(Ký và ghi rõ họ tên)</em></div><div class="sline"></div></div></div>
+<div class="main"><div class="hd">${i.org?esc(i.org)+"<br>":""}ĐƠN VỊ: ${blank(i.unit)}<br><span>Địa chỉ: ${blank(i.addr)}<br>Điện thoại: ${blank(i.tel)}</span></div><h4>BIÊN NHẬN BẢO HÀNH HÀNG ĐIỆN GIA DỤNG</h4>${no}<div class="copy">(Liên 1)</div>
+${dots("HỌ TÊN KHÁCH HÀNG",r.customer)}${dots("ĐỊA CHỈ",r.addr)}${dots("ĐIỆN THOẠI",r.phone)}${dots("SẢN PHẨM",r.product)}<div class="pair">${dots("SỐ PHIẾU BH",r.ticket)}${dots("NCC",r.ncc)}</div>${dots("TÌNH TRẠNG SẢN PHẨM",r.problem)}${dots("NGUYÊN NHÂN",r.cause)}${dots("HƯỚNG XỬ LÝ",r.solution)}${checks}${dots("NGÀY NHẬN",d(r.received))}${dots("NGÀY TRẢ",d(r.due))}${signs([["BẢO VỆ",r.guard],["NHÂN VIÊN BÁN HÀNG",r.seller],["KHÁCH HÀNG",r.customer]])}
+<div class="notes">* Phiếu có giá trị trong vòng 60 ngày kể từ ngày nhận bảo hành sản phẩm<br>* Trường hợp chưa xác định Nguyên nhân, Tình trạng sản phẩm, Hướng xử lý siêu thị phản hồi khách hàng trong vòng 3 ngày làm việc</div></div></div>
+<div class="control"><span>${blank(i.form)}</span><span>Lần ban hành ${blank(i.rev)}</span><span>Trang 1/1</span></div></div>`};
+function receiptView(r){page(`<div class="card rcwrap">${receiptPaper(r)}</div><div class="card noprint"><span class="badge">${receiptState(r)}</span>${receiptInfo.unit?"":"<small>Chưa nhập thông tin đơn vị: vào Nhận Bảo Hành, chọn Thông tin in trên biên nhận.</small>"}<button id="rprint">In phiếu A4</button>${orderOf(r)?.status==="Chờ xử lý"?'<button class="alt" id="rdone">Đã trả hàng cho khách</button>':""}<button class="alt" id="redit">Sửa biên nhận</button><button class="alt" id="b">Quay lại</button></div>`);
+document.body.classList.add("receipt");const css=document.createElement("style");css.id="pg";css.textContent="@page{size:A4 landscape;margin:7mm}";document.head.appendChild(css);
+const paper=$("rc"),over=()=>[...paper.querySelectorAll(".stub,.main")].some(e=>e.scrollHeight>e.clientHeight+1);
+for(let size=10.5;over()&&size>7;){size-=.25;paper.style.fontSize=size+"pt";paper.querySelectorAll("h4,.notes,.control").forEach(e=>e.style.fontSize="inherit")}
+paper.style.zoom=Math.min(1,(paper.parentElement.clientWidth-20)/1062);
+$("rprint").onclick=()=>window.AndroidApp&&AndroidApp.printA4?AndroidApp.printA4():print();
+if($("rdone"))$("rdone").onclick=()=>{if(!confirm("Xác nhận đã trả hàng cho khách hôm nay?"))return;const o=orderOf(r);o.status="Hoàn thành";o.done=today();save("orders",orders);receiptView(r)};
+$("redit").onclick=()=>receiptForm(r,tickets.find(t=>t.code===r.ticket));$("b").onclick=receivePage}
 // ---- Sao luu
-const backupData=()=>JSON.stringify({app:"s-baohanh",at:new Date().toISOString(),tickets:tickets.filter(t=>t.code!=="BH-DEMO-001"),orders,products,extras,suppliers,cats,catMonths});
+const backupData=()=>JSON.stringify({app:"s-baohanh",at:new Date().toISOString(),tickets:tickets.filter(t=>t.code!=="BH-DEMO-001"),orders,products,extras,suppliers,receipts,receiptInfo,cats,catMonths});
 const backupName=()=>"S-BaoHanh-sao-luu-"+today()+".txt";
 let backupTimer=0;
-function autoBackup(){if(!window.AndroidApp||!AndroidApp.backup)return;if(!tickets.some(t=>t.code!=="BH-DEMO-001")&&!products.length&&!extras.length&&!suppliers.length)return;
+function autoBackup(){if(!window.AndroidApp||!AndroidApp.backup)return;if(!tickets.some(t=>t.code!=="BH-DEMO-001")&&!products.length&&!extras.length&&!suppliers.length&&!receipts.length)return;
 if(AndroidApp.backup(backupName(),backupData()))localStorage.setItem("lastBackup",JSON.stringify(new Date().toLocaleString("vi-VN")))}
 function queueBackup(){clearTimeout(backupTimer);backupTimer=setTimeout(autoBackup,5000)}
 function exportBackup(){if(window.AndroidApp&&AndroidApp.backup){autoBackup();return alert("Đã sao lưu vào thư mục Tải xuống")}
@@ -270,9 +329,9 @@ const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=
 // Khoi phuc: chi THEM nhung gi con thieu, khong ghi de du lieu dang co
 async function restoreBackup(file){let d;try{d=JSON.parse(await file.text());if(d.app!=="s-baohanh")throw 0}catch{return alert("Đây không phải file sao lưu của S-Bảo hành")}
 let n=0;const merge=(list,more,id)=>(more||[]).forEach(x=>{if(!list.some(y=>id(y)===id(x))){list.push(x);n++}});
-merge(tickets,d.tickets,t=>t.code);merge(orders,d.orders,o=>o.id||JSON.stringify(o));merge(extras,d.extras,e=>e.id);merge(suppliers,d.suppliers,s=>s.id);
+merge(tickets,d.tickets,t=>t.code);merge(orders,d.orders,o=>o.id||JSON.stringify(o));merge(extras,d.extras,e=>e.id);merge(suppliers,d.suppliers,s=>s.id);merge(receipts,d.receipts,r=>r.id);if(!receiptInfo.unit&&d.receiptInfo)receiptInfo=d.receiptInfo;
 if(!products.length&&d.products?.length){products=d.products;n+=products.length}(d.cats||[]).forEach(addCat);catMonths={...d.catMonths,...catMonths};
-for(const [k,v] of Object.entries({tickets,orders,products,extras,suppliers,catMonths}))save(k,v);alert("Đã khôi phục thêm "+n+" mục");account()}
+for(const [k,v] of Object.entries({tickets,orders,products,extras,suppliers,receipts,receiptInfo,catMonths}))save(k,v);alert("Đã khôi phục thêm "+n+" mục");account()}
 function backupCard(){return `<div class="card"><h2>Sao lưu dữ liệu</h2><small>${window.AndroidApp&&AndroidApp.backup?"Tự sao lưu phiếu và danh mục vào thư mục Tải xuống. Lần gần nhất: "+esc(load("lastBackup","chưa có")):"Máy này không tự ghi file. Bấm Sao lưu ngay để lưu một bản."}</small><button id="bk">Sao lưu ngay</button><small>Khôi phục từ file sao lưu</small><input id="rs" type="file"></div>`}
 function bindBackup(){$("bk").onclick=()=>{exportBackup();if($("bk"))account()};$("rs").onclick=()=>{};$("rs").onchange=e=>{if(e.target.files[0])restoreBackup(e.target.files[0])}}
 const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["📋","DS BH",()=>devices()],["📊","Báo cáo",report],["🗂️","Danh mục",catalog],["👤","Tài khoản",account]];

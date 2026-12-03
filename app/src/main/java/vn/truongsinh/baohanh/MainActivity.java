@@ -124,6 +124,12 @@ public class MainActivity extends Activity {
                 catch (Exception e) { return false; }
             }
             @JavascriptInterface
+            public void printA4() {
+                runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
+                        .print("Bien nhan bao hanh", web.createPrintDocumentAdapter("bien-nhan"),
+                        new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape()).build()));
+            }
+            @JavascriptInterface
             public void print() {
                 runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
                         .print("Phieu bao hanh", web.createPrintDocumentAdapter("phieu"),

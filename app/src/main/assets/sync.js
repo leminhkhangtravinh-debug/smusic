@@ -3,6 +3,8 @@ const FB={apiKey:"AIzaSyAfABZi4TwkhZ2lVmo37L2Y0kDLdDuTDmI",projectId:"fir-baohan
 const DB=`projects/${FB.projectId}/databases/(default)/documents`;
 const API="https://firestore.googleapis.com/v1/";
 let auth=load("auth",null),meta=load("syncMeta",{last:"1970-01-01T00:00:00Z",done:{}}),syncing=null,again=false,timer=0,syncNote="";
+// Ban cu bo qua ban ghi la: tai lai mot lan sau khi cap nhat
+if((meta.ver||0)<17){meta.last="1970-01-01T00:00:00Z";meta.ver=17}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 async function post(url,body,token){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)});
 const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((Array.isArray(j)?j[0]:j)?.error?.message||"HTTP "+r.status);e.status=r.status;throw e}return j}
@@ -14,7 +16,7 @@ Object.assign(auth,{token:j.id_token,refresh:j.refresh_token,until:Date.now()+(+
 // Moi ban ghi: t_<ma phieu>, o_<id don>, p_all (san pham), s_all (cai dat)
 function records(){let added=false;orders.forEach(o=>{if(!o.id){o.id=newId();added=true}});if(added)localStorage.setItem("orders",JSON.stringify(orders));
 const out={};tickets.forEach(t=>{if(t.code!=="BH-DEMO-001")out["t_"+t.code]=JSON.stringify(t)});orders.forEach(o=>out["o_"+o.id]=JSON.stringify(o));
-extras.forEach(e=>out["x_"+e.id]=JSON.stringify(e));suppliers.forEach(s=>out["n_"+s.id]=JSON.stringify(s));if(products.length)out.p_all=JSON.stringify(products);out.s_all=JSON.stringify({cats,catMonths,hotline});const company=load("company",""),logo=load("logo2","")||"";if(company||logo)out.b_all=JSON.stringify({company,logo:logo.length<700000?logo:""});return out}
+extras.forEach(e=>out["x_"+e.id]=JSON.stringify(e));suppliers.forEach(s=>out["n_"+s.id]=JSON.stringify(s));receipts.forEach(r=>out["r_"+r.id]=JSON.stringify(r));if(Object.values(receiptInfo).some(Boolean))out.i_all=JSON.stringify(receiptInfo);if(products.length)out.p_all=JSON.stringify(products);out.s_all=JSON.stringify({cats,catMonths,hotline});const company=load("company",""),logo=load("logo2","")||"";if(company||logo)out.b_all=JSON.stringify({company,logo:logo.length<700000?logo:""});return out}
 function applyRemote(id,json){const v=JSON.parse(json),mineNow=records()[id],before=meta.done[id];
 if(id[0]==="t"){let local=tickets.find(t=>t.code===v.code);
 if(local&&before===undefined&&(local.phone!==v.phone||local.product!==v.product)){local.code+="-"+newId().slice(-3).toUpperCase();local=null}
@@ -23,12 +25,14 @@ local?Object.assign(local,v):tickets.unshift(v)}
 else if(id[0]==="o"){const local=orders.find(o=>o.id===v.id);if(local&&before!==undefined&&mineNow!==before)return;local?Object.assign(local,v):orders.unshift(v)}
 else if(before!==undefined&&mineNow!==before)return;
 else if(id[0]==="n"){const found=suppliers.find(s=>s.id===v.id);found?Object.assign(found,v):suppliers.push(v)}
+else if(id[0]==="r"){const found=receipts.find(r=>r.id===v.id);found?Object.assign(found,v):receipts.push(v)}
+else if(id==="i_all")receiptInfo=v;
 else if(id[0]==="x"){const i=extras.findIndex(e=>e.id===v.id);i<0?extras.push(v):extras[i]=v}
 else if(id==="p_all")products=v;
 else if(id==="b_all"){if(v.company)localStorage.setItem("company",JSON.stringify(v.company));if(v.logo){localStorage.setItem("logo2",JSON.stringify(v.logo));show(v.logo)}}
 else if(id==="s_all"){v.cats.forEach(c=>{if(!cats.includes(c))cats.push(c)});if(before!==undefined)cats=v.cats;catMonths=v.catMonths||{};hotline=v.hotline||hotline}
 meta.done[id]=json}
-function persist(){for(const [k,v] of Object.entries({tickets,orders,products,extras,suppliers,cats,catMonths,hotline,syncMeta:meta}))localStorage.setItem(k,JSON.stringify(v))}
+function persist(){for(const [k,v] of Object.entries({tickets,orders,products,extras,suppliers,receipts,receiptInfo,cats,catMonths,hotline,syncMeta:meta}))localStorage.setItem(k,JSON.stringify(v))}
 async function runSync(){const token=await idToken();
 const rows=await post(API+DB+":runQuery",{structuredQuery:{from:[{collectionId:"records"}],where:{fieldFilter:{field:{fieldPath:"at"},op:"GREATER_THAN",value:{timestampValue:meta.last}}},orderBy:[{field:{fieldPath:"at"},direction:"ASCENDING"}]}},token);
 for(const {document:d} of rows){if(!d)continue;applyRemote(decodeURIComponent(d.name.split("/").pop()),d.fields.data.stringValue);meta.last=d.fields.at.timestampValue}
