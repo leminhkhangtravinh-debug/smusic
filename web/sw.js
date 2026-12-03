@@ -1,5 +1,5 @@
 // Luon lay ban moi khi co mang; mat mang thi dung ban da luu
 const NAME="s-baohanh";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(NAME).then(c=>c.addAll(["./","index.html","sync.js","web.js","qrcode.js","scanner.js","logo.svg","manifest.webmanifest","icon.png"])))});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(NAME).then(c=>c.addAll(["./","index.html","sync.js","web.js","qrcode.js","scanner.js","logo.svg","manifest.webmanifest","icon.png","ui/avatar.png","ui/bell.png","ui/hero.png","ui/n_bc.png","ui/n_bh.png","ui/n_ds.png","ui/n_home.png","ui/n_tk.png","ui/qr.png","ui/s_bep.png","ui/s_giat.png","ui/s_khac.png","ui/s_lanh.png","ui/s_loa.png","ui/s_nuoc.png","ui/s_tivi.png","ui/s_tu.png","ui/search.png","ui/spark.png","ui/t_cats.png","ui/t_feat.png","ui/t_ncc.png","ui/t_new.png","ui/t_recv.png","ui/t_sos.png","ui/tools.png","ui/wave_bottom.png","ui/wave_top.png"])))});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;
 e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(NAME).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});

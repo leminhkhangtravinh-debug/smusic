@@ -2,6 +2,7 @@
 import shutil, os
 os.makedirs("site", exist_ok=True)
 for f in ("sync.js", "logo.svg"): shutil.copy("app/src/main/assets/" + f, "site/" + f)
+shutil.copytree("app/src/main/assets/ui", "site/ui", dirs_exist_ok=True)
 for f in ("web.js", "sw.js", "manifest.webmanifest", "icon.png"): shutil.copy("web/" + f, "site/" + f)
 s = open("app/src/main/assets/index.html", encoding="utf-8").read()
 head = '''<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

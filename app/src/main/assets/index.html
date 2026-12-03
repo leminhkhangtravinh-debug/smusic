@@ -49,6 +49,54 @@ header{margin-bottom:8px}#logo{width:48px;height:48px;font-size:9px}#name{font-s
 nav button{padding:5px 0;font-size:9px}nav button em{font-size:17px}
 #view .backbar{width:auto;margin:0 0 8px;padding:8px 14px;font-size:13px;background:#fff;color:#0a84ff;box-shadow:0 2px 8px #0001}
 @media print{#view .backbar{display:none}}
+/* giao dien theo mau */
+:root{--u:calc(min(100vw,430px)/850)}
+#view .grid4 img,.tiles img{pointer-events:none}
+header #name,header small{position:relative}
+body.home{background:linear-gradient(180deg,#b0defe 0,#d6e6fc calc(var(--u)*600),#e3eefd 100%) #e3eefd}
+body.home main{max-width:430px;padding:0 0 calc(var(--u)*138 + env(safe-area-inset-bottom));overflow:hidden}
+body.home header{position:relative;margin:0;align-items:flex-start;gap:calc(var(--u)*20);height:calc(var(--u)*267 + env(safe-area-inset-top));padding:calc(var(--u)*40 + env(safe-area-inset-top)) calc(var(--u)*35) 0;background:url(ui/wave_top.png) left bottom -2px/100% calc(var(--u)*92) no-repeat}
+body.home header::after{content:"";position:absolute;right:0;bottom:calc(var(--u)*6);width:calc(var(--u)*330);height:calc(var(--u)*266);background:url(ui/hero.png) center/100% 100% no-repeat;pointer-events:none}
+body.home #logo{flex:none;width:calc(var(--u)*127);height:calc(var(--u)*133);border-radius:calc(var(--u)*30);border:2px dashed #3b8ef0;background:#ffffffd9;color:#0a1f52;font-size:calc(var(--u)*20);line-height:1.2;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1}
+body.home #logo:not(:has(img))::before{content:"";width:calc(var(--u)*60);height:calc(var(--u)*60);background:url(ui/qr.png) center/contain no-repeat;margin-bottom:calc(var(--u)*6)}
+body.home header>div{position:relative;z-index:1;padding-top:calc(var(--u)*8)}
+body.home #name{margin:0;font-size:calc(var(--u)*40);color:#0a1f52}
+body.home header small{display:block;margin-top:calc(var(--u)*10);font-size:calc(var(--u)*26);color:#0758c9}
+body.home .card{position:relative;margin:0 calc(var(--u)*22) calc(var(--u)*28);border-radius:calc(var(--u)*48);background:#f8fbff;border:2px solid #fff;box-shadow:0 6px 22px #1e5bb826}
+body.home .hc{padding:calc(var(--u)*14) calc(var(--u)*28) calc(var(--u)*32)}
+.hi{display:flex;align-items:center;gap:calc(var(--u)*18);padding-left:calc(var(--u)*16);height:calc(var(--u)*134)}
+.hi>div{flex:1;min-width:0}.hi .av{width:calc(var(--u)*108);height:calc(var(--u)*118)}
+.hi h2{font-size:calc(var(--u)*37);color:#0a1f52;margin:0}.hi small{display:block;margin-top:calc(var(--u)*14);font-size:calc(var(--u)*27);color:#4a5878;border-left:3px solid #b8c8ee;padding-left:calc(var(--u)*20)}
+.bell{position:relative;align-self:flex-start;margin-top:calc(var(--u)*30);margin-right:calc(var(--u)*6)}.bell img{width:calc(var(--u)*72);height:calc(var(--u)*66);display:block}
+.bell u{position:absolute;right:calc(var(--u)*4);top:0;width:calc(var(--u)*20);height:calc(var(--u)*20);border-radius:50%;background:#f4232f}
+.sb{display:flex;align-items:center;position:relative;height:calc(var(--u)*88);margin:calc(var(--u)*8) calc(var(--u)*44) 0 calc(var(--u)*16);border-radius:99px;background:#dfe9fd;border:2px solid #c3d3f8}
+.sb img{width:calc(var(--u)*54);height:calc(var(--u)*56);margin-left:calc(var(--u)*24)}
+.sb input{margin:0;border:0;background:transparent;flex:1;min-width:0;padding:0 calc(var(--u)*14);height:100%;font-size:max(14px,calc(var(--u)*31));outline:0}
+.sb .spark{position:absolute;right:calc(var(--u)*-56);top:calc(var(--u)*-8);width:calc(var(--u)*52);height:calc(var(--u)*72);margin:0}
+body.home .grid.tiles{grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*24) calc(var(--u)*16);margin-top:calc(var(--u)*38)}
+body.home .tiles button{margin:0;padding:calc(var(--u)*14) 2px calc(var(--u)*12);height:calc(var(--u)*164);min-height:0;border-radius:calc(var(--u)*32);border:2px solid #ffffff66;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 6px 14px #1e3a8a33}
+body.home .tiles button img{height:calc(var(--u)*80);width:auto}
+body.home .tiles button span{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*27);font-weight:700;white-space:nowrap;letter-spacing:-.2px}
+body.home .tiles i{display:inline-grid;place-items:center;flex:none;width:calc(var(--u)*29);height:calc(var(--u)*29);border-radius:50%;background:#fff;font-style:normal;font-size:calc(var(--u)*30);line-height:1;padding-bottom:1px;box-sizing:border-box}
+body.home .tiles [data-a=new]{background:linear-gradient(165deg,#4fdc6a,#0ba24e)}body.home .tiles [data-a=new] i{color:#12a851}
+body.home .tiles [data-a=recv]{background:linear-gradient(165deg,#ffae1f,#fb5a14)}body.home .tiles [data-a=recv] i{color:#fb6a16}
+body.home .tiles [data-a=feat]{background:linear-gradient(165deg,#12a8fb,#0554e6)}body.home .tiles [data-a=feat] i{color:#0562e8}
+body.home .tiles [data-a=ncc]{background:linear-gradient(165deg,#b455f4,#5a20d6)}body.home .tiles [data-a=ncc] i{color:#6a28da}
+body.home .tiles [data-a=cats]{background:linear-gradient(165deg,#35d0e4,#0478cc)}body.home .tiles [data-a=cats] i{color:#0a8ccf}
+body.home .tiles [data-a=sos]{background:linear-gradient(165deg,#1590fb,#0444e0)}body.home .tiles [data-a=sos] i{color:#0552e4}
+body.home .sv{padding:calc(var(--u)*20) calc(var(--u)*34) calc(var(--u)*30)}
+.svh{display:flex;align-items:center;gap:calc(var(--u)*12);height:calc(var(--u)*86);padding-left:calc(var(--u)*6)}.svh img{width:calc(var(--u)*80);height:calc(var(--u)*70)}
+.svh h2{margin:0;font-size:calc(var(--u)*45);color:#0a1f52;white-space:nowrap}.svh hr{flex:1;height:4px;border:0;border-radius:2px;background:#cbd9f8;margin:0 calc(var(--u)*30)}.svh b{color:#0b5fe0;font-size:calc(var(--u)*52);line-height:1;letter-spacing:-2px}
+body.home .grid4{gap:calc(var(--u)*22) calc(var(--u)*20);margin-top:calc(var(--u)*6)}
+body.home .grid4 button{margin:0;min-height:0;height:calc(var(--u)*146);padding:calc(var(--u)*12) 0 calc(var(--u)*14);display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:calc(var(--u)*34);background:linear-gradient(180deg,#f4f8ff,#dfeafd);border:2px solid #fff;box-shadow:0 5px 12px #3b6fc42e;color:#0a1f52;font-size:calc(var(--u)*26);font-weight:700;white-space:nowrap;overflow:hidden}
+body.home .grid4 button[hidden]{display:none}
+body.home .grid4 img{height:calc(var(--u)*78);width:auto}body.home .grid4 em{font-size:calc(var(--u)*56);line-height:1.3}
+.wb{display:block;width:100%;height:calc(var(--u)*122);margin-top:calc(var(--u)*-18);margin-bottom:calc(var(--u)*-12)}
+nav{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:430px;background:#fffffff7;border:0;border-radius:calc(var(--u)*64) calc(var(--u)*64) 0 0;box-shadow:0 -4px 18px #1e5bb826;padding:0 calc(var(--u)*14) env(safe-area-inset-bottom)}
+nav button{flex:1;height:calc(var(--u)*138);padding:calc(var(--u)*16) 0 0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*10);position:relative;color:#4a5878;font-size:calc(var(--u)*25);font-weight:600}
+nav button img{height:calc(var(--u)*54);width:auto;pointer-events:none}nav button span{pointer-events:none;white-space:nowrap}
+nav button.on{color:#0b5fe0}nav button.on::after{content:"";position:absolute;bottom:calc(var(--u)*6);width:calc(var(--u)*88);height:calc(var(--u)*10);border-radius:9px;background:#0b6cf0}
+@media print{header::after,.wb{display:none}}
 </style></head><body><main>
 <header>
 <label id="logo">Chạm để gắn logo<input id="file" type="file" accept="image/*" hidden></label>
@@ -81,12 +129,12 @@ const mine=list=>staff()?list:list.filter(x=>phoneOf(x.phone)===phoneOf(me().pho
 const addCat=c=>{if(c&&!cats.some(x=>plain(x)===plain(c))){cats.splice(Math.max(cats.indexOf("Khác"),0),0,c);save("cats",cats)}};
 const options=sel=>cats.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
 const ICONS={ok:"💾",okp:"🖨️",sv:"💾",act:"✅",claim:"🛠️",print:"🖨️",pdf:"📄",help:"📞",b:"↩️",find:"🔍",go:"🔍",make:"🧾",add:"➕",auto:"✨",imports:"📥",setm:"✔️",more:"⬇️",sh:"💾",login:"🔐",logout:"🚪",syncbtn:"🔄",savebrand:"💾",xsave:"💾",xdel:"🗑️",xedit:"✏️",addp:"➕",bk:"🗄️",nadd:"➕",nsave:"💾",ndel:"🗑️",rfind:"🔍",risave:"💾",rsave:"💾",rprint:"🖨️",rdone:"📦",redit:"✏️",rblank:"📝",rset:"⚙️",runitsave:"🏢",rzalo:"💬"};
-const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Dịch vụ":"🛠️","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Nhận Bảo Hành":"📥","Tính năng sản phẩm":"⭐","Biên nhận đã lập":"🧾","Thông tin in trên biên nhận":"⚙️","Lập biên nhận":"📝","Sửa biên nhận":"✏️","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰","Danh sách NCC":"🏭","Thêm NCC":"➕","Sửa NCC":"✏️"};
+const TITLES={"Danh mục đồ điện":"🗂️","Danh mục dịch vụ":"🧰","Tạo phiếu bảo hành":"🧾","Danh sách BH":"📋","Báo cáo phiếu bảo hành":"📊","Đơn bảo hành":"📦","Danh sách đơn":"📑","Nhận Bảo Hành":"📥","Tính năng sản phẩm":"⭐","Biên nhận đã lập":"🧾","Thông tin in trên biên nhận":"⚙️","Lập biên nhận":"📝","Sửa biên nhận":"✏️","Thêm sản phẩm":"➕","Sửa sản phẩm":"✏️","Sao lưu dữ liệu":"🗄️","Đồng bộ online":"☁️","Danh sách sản phẩm":"📥","Thêm và tự phân loại":"✨","Tài khoản trên máy này":"👥","Thêm tài khoản":"➕","Hotline hỗ trợ":"📞","Báo giá":"💰","Danh sách NCC":"🏭","Thêm NCC":"➕","Sửa NCC":"✏️"};
 const DATA_ICONS={rt:"📝",rr:"🧾",ren:"💾",del:"🗑️",done:"📦",cancel:"✖️",u:"👤",d:"📱",w:"📄",p:"🏷️"};
 const titles=()=>document.querySelectorAll("#view h2").forEach(h=>{const icon=TITLES[h.textContent];if(icon)h.insertAdjacentText("afterbegin",icon+" ")});
-const decorate=()=>document.querySelectorAll("#view button").forEach(el=>{if(el.dataset.icon||el.querySelector("em")||/^\s*\p{Extended_Pictographic}/u.test(el.textContent))return;const k=Object.keys(el.dataset)[0];let icon=ICONS[el.id]||DATA_ICONS[k];
+const decorate=()=>document.querySelectorAll("#view button").forEach(el=>{if(el.dataset.icon||el.querySelector("em,img")||el.closest(".grid4")||/^\s*\p{Extended_Pictographic}/u.test(el.textContent))return;const k=Object.keys(el.dataset)[0];let icon=ICONS[el.id]||DATA_ICONS[k];
 if(k==="l")icon={active:"🟢",soon:"🔴",none:"🟡",old:"⚪"}[el.dataset.l];if(icon){el.dataset.icon=1;el.insertAdjacentText("afterbegin",icon+" ")}});
-const page=h=>{document.body.classList.remove("receipt");$("pg")?.remove();$("view").innerHTML=(h.includes("grid tiles")?"":`<button class="backbar noprint" id="tohome">🏠 Menu chính</button>`)+h;if($("tohome"))$("tohome").onclick=()=>{if(typed&&FORMS.includes(trail.at(-1)?.name)&&!confirm("Bỏ phần đang nhập?"))return;markTab("home");home()};scrollTo(0,0);decorate();titles()};
+const page=h=>{document.body.classList.remove("receipt");document.body.classList.toggle("home",h.includes("grid tiles"));$("pg")?.remove();$("view").innerHTML=(h.includes("grid tiles")?"":`<button class="backbar noprint" id="tohome">🏠 Menu chính</button>`)+h;if($("tohome"))$("tohome").onclick=()=>{if(typed&&FORMS.includes(trail.at(-1)?.name)&&!confirm("Bỏ phần đang nhập?"))return;markTab("home");home()};scrollTo(0,0);decorate();titles()};
 new MutationObserver(decorate).observe(document.getElementById("view"),{childList:true,subtree:true});
 function brandCard(){return `<div class="card"><h2>🧾 Mẫu phiếu bảo hành</h2><small>Logo in trên phiếu</small><input id="brandlogo" type="file" accept="image/*"><small>Tên đơn vị (mỗi dòng một tên, in góc phải)</small><textarea id="company" rows="3">${esc(load("company",""))}</textarea><button id="savebrand">Lưu mẫu phiếu</button></div>`}
 function setLogo(file){const url=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);const data=c.toDataURL("image/png");URL.revokeObjectURL(url);show(data);save("logo2",data)};i.onerror=()=>alert("Không đọc được ảnh");i.src=url}
@@ -94,11 +142,18 @@ function bindBrand(){$("brandlogo").onchange=e=>{if(e.target.files[0])setLogo(e.
 const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
 
 const catIcon=c=>{const n=plain(c);return [["com","🍚"],["chien","🍟"],["lau","🍲"],["bep","🍳"],["quat","🌀"],["den","💡"],["am,","🫖"],["binh","🫖"],["o cam","🔌"],["ban ui","👔"],["xay","🥤"],["hut bui","🧹"],["lanh","❄️"],["giat","🧺"],["tivi","📺"],["loa","🔊"],["loc nuoc","💧"],["cham soc","💇"],["muoi","🦟"],["can ","⚖️"],["vi song","♨️"]].find(([k])=>n.includes(k))?.[1]||"🔧"};
-function home(){page(`<div class="card"><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small><input id="s" placeholder="Tìm dịch vụ sửa chữa"><div class="grid tiles">${staff()?`<button data-a="new"><em>🧾</em>Tạo phiếu BH</button><button data-a="recv"><em>📥</em>Nhận Bảo Hành</button>`:""}<button data-a="feat"><em>⭐</em>Tính năng SP</button><button data-a="ncc"><em>🏭</em>Danh sách NCC</button>${staff()?`<button data-a="cats"><em>🗂️</em>Danh mục</button>`:""}<button data-a="sos"><em>📞</em>Gọi khẩn</button></div></div><div class="card"><h2>Dịch vụ</h2><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}"><em>${catIcon(x)}</em>${esc(x)}</button>`).join("")}</div></div>`);
-on("[data-a]",e=>({ncc:suppliersPage,feat:featuresPage,sos,recv:receivePage,new:()=>newTicket(),cats:manage})[e.dataset.a]());
+const SERVICE_ART={"loa keo":"loa","bep dien":"bep","may lanh":"lanh","tivi led":"tivi","may giat":"giat","tu lanh":"tu","loc nuoc":"nuoc","khac":"khac"};
+const serviceIcon=c=>SERVICE_ART[plain(c)]?`<img src="ui/s_${SERVICE_ART[plain(c)]}.png" alt="">`:`<em>${catIcon(c)}</em>`;
+const tile=(a,label)=>`<button data-a="${a}"><img src="ui/t_${a}.png" alt=""><span>${label}<i>›</i></span></button>`;
+function home(){const pending=mine(orders).some(o=>o.status==="Chờ xử lý");
+page(`<div class="card hc"><div class="hi"><img class="av" id="hav" src="ui/avatar.png" alt="Tài khoản"><div><h2>Xin chào ${esc(me().name)}</h2><small>${staff()?"Nhân viên":"Khách hàng"}</small></div><span class="bell" id="hbell" role="button" aria-label="Đơn đang chờ"><img src="ui/bell.png" alt="">${pending?"<u></u>":""}</span></div>
+<div class="sb"><img src="ui/search.png" alt=""><input id="s" placeholder="Tìm dịch vụ sửa chữa"><img class="spark" src="ui/spark.png" alt=""></div>
+<div class="grid tiles">${staff()?tile("new","Tạo phiếu BH")+tile("recv","Nhận Bảo Hành"):""}${tile("feat","Tính năng SP")}${tile("ncc","Danh sách NCC")}${tile("cats","Danh mục")}${tile("sos","Gọi khẩn")}</div></div>
+<div class="card sv"><div class="svh"><img src="ui/tools.png" alt=""><h2>Dịch vụ</h2><hr><b>›››</b></div><div class="grid4">${cats.map((x,i)=>`<button data-s="${i}">${serviceIcon(x)}${esc(x)}</button>`).join("")}</div></div><img class="wb" src="ui/wave_bottom.png" alt="">`);
+$("hav").onclick=()=>{markTab("account");account()};$("hbell").onclick=()=>{markTab("report");report()};
+on("[data-a]",e=>({ncc:suppliersPage,sos,feat:featuresPage,new:()=>newTicket(),recv:receivePage,cats:catalog})[e.dataset.a]());
 on("[data-s]",e=>staff()?newTicket(cats[e.dataset.s]):form("Báo giá",cats[e.dataset.s]));
 $("s").oninput=()=>document.querySelectorAll("[data-s]").forEach(el=>el.hidden=!plain(cats[el.dataset.s]).includes(plain($("s").value)))}
-
 function manage(){page(`<div class="card"><h2>Danh sách sản phẩm</h2><small>Đang có ${products.length} sản phẩm</small><input id="imp" type="file"><small>Chọn file Excel (.xlsx) hoặc .txt</small></div>
 <div class="card"><h2>Danh mục dịch vụ</h2>${cats.map((c,i)=>`<div class="line"><input data-name="${i}" value="${esc(c)}" ${c==="Khác"?"disabled":""}>${c==="Khác"?"":`<button data-ren="${i}">Lưu</button><button class="alt" data-del="${i}">Xoá</button>`}</div>`).join("")}</div>
 <div class="card"><h2>Thêm và tự phân loại</h2><textarea id="bulk" rows="5" placeholder="Mỗi dòng một tên đồ điện, ví dụ:&#10;Nồi cơm điện 1.8L&#10;Quạt đứng"></textarea><button id="auto">Tự lọc vào danh mục</button><div id="out"></div><input id="nc" placeholder="Tên danh mục mới"><button class="alt" id="add">Thêm thủ công</button></div>`);
@@ -203,7 +258,7 @@ const monthsOf=p=>+p.months||+catMonths[p.cat]||0;
 let catFilter={q:"",cat:""};
 function catalog(){let shown=50,q=catFilter.q,cat=catFilter.cat;
 const all=allProducts(),groups=[...new Set(all.map(p=>p.cat))].sort();
-page(`<div class="card"><h2>Danh mục đồ điện</h2><select id="fc"><option value="">Tất cả loại (${all.length})</option>${groups.map(c=>`<option>${esc(c)}</option>`).join("")}</select><input id="fq" placeholder="Tìm tên, SKU, Model">${staff()?`<div class="line"><input id="cm" type="number" min="1" placeholder="Số tháng BH cho loại đang chọn"><button id="setm">Áp dụng</button></div><button id="addp">Thêm sản phẩm thủ công</button><button class="alt" id="imports">Nhập danh sách từ file</button>`:""}</div><div class="card" id="tb"></div>`);
+page(`<div class="card"><h2>Danh mục đồ điện</h2><select id="fc"><option value="">Tất cả loại (${all.length})</option>${groups.map(c=>`<option>${esc(c)}</option>`).join("")}</select><input id="fq" placeholder="Tìm tên, SKU, Model">${staff()?`<div class="line"><input id="cm" type="number" min="1" placeholder="Số tháng BH cho loại đang chọn"><button id="setm">Áp dụng</button></div><button id="addp">Thêm sản phẩm thủ công</button><button class="alt" id="imports">Nhập file, sửa danh mục dịch vụ</button>`:""}</div><div class="card" id="tb"></div>`);
 const draw=()=>{const words=plain(q).split(/\s+/).filter(Boolean);const list=all.filter(p=>(!cat||p.cat===cat)&&words.every(w=>plain(p.name+" "+p.sku+" "+(p.model||"")).includes(w)));
 $("tb").innerHTML=list.length?`<table><tr><th>STT</th><th>SKU</th><th>Tên hàng</th><th>Thời hạn BH</th></tr>${list.slice(0,shown).map((p,i)=>`<tr data-r="${i}"><td>${i+1}</td><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${monthsOf(p)?monthsOf(p)+" tháng":"—"}</td></tr>`).join("")}</table>${list.length>shown?`<button class="alt" id="more">Xem thêm (${list.length-shown})</button>`:""}`:`<small>${products.length?"Không tìm thấy":"Chưa có sản phẩm. Bấm Thêm sản phẩm hoặc Nhập danh sách."}</small>`;
 if($("more"))$("more").onclick=()=>{shown+=50;draw()};
@@ -380,7 +435,7 @@ function track(name,args){typed=false;if(name==="home")trail=[];else if(trail.le
 const at=trail.findIndex(x=>x.name===name);if(at>=0)trail.length=at;trail.push({name,args})}
 const screens={home,manage,warranty,newTicket,ticket,form,devices,report,catalog,account,receivePage,receiptSettings,receiptForm,receiptView,featuresPage,featureDetail,productForm,suppliersPage,supplierForm,look};
 for(const [name,fn] of Object.entries(screens))window[name]=(...args)=>{track(name,args);return fn(...args)};
-const markTab=name=>{const i={home:0,warranty:1,devices:2,report:3,catalog:4,account:5}[name];if(i!==undefined)document.querySelectorAll("[data-t]").forEach(x=>x.className=+x.dataset.t===i?"on":"")};
+const markTab=name=>{const i={home:0,warranty:1,devices:2,report:3,account:4}[name];if(i!==undefined)document.querySelectorAll("[data-t]").forEach(x=>x.className=+x.dataset.t===i?"on":"")};
 // Tra ve false khi dang o menu chinh (Android se thoat app)
 window.goBack=()=>{if(trail.length<2)return false;const now=trail.at(-1);if(typed&&FORMS.includes(now.name)&&!confirm("Bỏ phần đang nhập?"))return true;
 trail.pop();const prev=trail.pop();markTab(prev.name);window[prev.name](...prev.args);return true};
@@ -388,8 +443,8 @@ $("view").addEventListener("input",()=>typed=true);
 let touch=null;
 addEventListener("touchstart",e=>{const t=e.touches[0];touch=e.touches.length>1||e.target.closest("input,select,textarea,table,.web-overlay")?null:{x:t.clientX,y:t.clientY,at:Date.now()}},{passive:true});
 addEventListener("touchend",e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;if(dx>80&&Math.abs(dy)<dx/2&&Date.now()-touch.at<700)goBack();touch=null},{passive:true});
-const tabs=[["🏠","Trang chủ",home],["🛡️","Bảo hành",warranty],["📋","DS BH",()=>devices()],["📊","Báo cáo",report],["🗂️","Danh mục",catalog],["👤","Tài khoản",account]];
-$("nav").innerHTML=tabs.map((t,i)=>`<button data-t="${i}" class="${i?"":"on"}"><em>${t[0]}</em>${t[1]}</button>`).join("");
+const tabs=[["home","Trang chủ",home],["bh","Bảo hành",warranty],["ds","DS BH",()=>devices()],["bc","Báo cáo",report],["tk","Tài khoản",account]];
+$("nav").innerHTML=tabs.map((t,i)=>`<button data-t="${i}" class="${i?"":"on"}"><img src="ui/n_${t[0]}.png" alt=""><span>${t[1]}</span></button>`).join("");
 on("[data-t]",e=>{document.querySelectorAll("[data-t]").forEach(x=>x.className=x===e?"on":"");trail=[{name:"home",args:[]}];tabs[e.dataset.t][2]()});
 home();queueBackup();
 </script><script src="sync.js"></script></body></html>
