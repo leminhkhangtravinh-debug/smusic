@@ -97,6 +97,8 @@ nav button{flex:1;height:calc(var(--u)*138);padding:calc(var(--u)*16) 0 0;displa
 nav button img{height:calc(var(--u)*54);width:auto;pointer-events:none}nav button span{pointer-events:none;white-space:nowrap}
 nav button.on{color:#0b5fe0}nav button.on::after{content:"";position:absolute;bottom:calc(var(--u)*6);width:calc(var(--u)*88);height:calc(var(--u)*10);border-radius:9px;background:#0b6cf0}
 @media print{header::after,.wb{display:none}}
+.warn{color:#b91c1c;font-weight:700;margin:8px 0 0}.warn:empty{display:none}
+@media screen{body:not(.home) main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
 </style></head><body><main>
 <header>
 <label id="logo">Chạm để gắn logo<input id="file" type="file" accept="image/*" hidden></label>
@@ -211,11 +213,15 @@ let picked=!!cat;const box=$("se");$("qr").onclick=()=>scan(c=>{if(!box.isConnec
 const choose=p=>{$("pr").value=p.name;$("sk").value=p.sku;$("md").value=p.model||"";addCat(p.cat);$("ca").innerHTML=options(p.cat);picked=true;$("sug").innerHTML="";if(monthsOf(p))$("mo").value=monthsOf(p)};
 $("pr").oninput=()=>{const hits=search($("pr").value);$("sug").innerHTML=hits.map((p,i)=>`<button class="alt" data-p="${i}">${esc(p.name)}<br><small>SKU ${esc(p.sku)}${p.model?" · Model "+esc(p.model):""}</small></button>`).join("");on("[data-p]",e=>choose(hits[e.dataset.p]));if(picked)return;const c=classify($("pr").value);$("ca").innerHTML=options(c)+(cats.includes(c)?"":`<option selected>${esc(c)}</option>`)};
 const store=after=>{const t={customer:$("cu").value.trim(),phone:phoneOf($("ph").value),product:$("pr").value.trim(),cat:$("ca").value,sku:$("sk").value.trim(),model:$("md").value.trim(),serial:$("se").value.trim(),months:parseInt($("mo").value,10),addr:$("ad").value.trim(),staffName:$("nv").value.trim(),created:today(),start:""};
-if(!t.customer||!t.phone||!t.product||!(t.months>0)||!t.staffName)return alert("Nhập đủ tên khách, số điện thoại, sản phẩm, số tháng và tên nhân viên");save("lastStaff",t.staffName);
+if(!t.customer||!t.phone||!t.product||!(t.months>0)||!t.staffName){const missing=[["tên khách",t.customer],["số điện thoại",t.phone],["tên sản phẩm",t.product],["số tháng bảo hành",t.months>0],["tên nhân viên",t.staffName]].filter(x=>!x[1]).map(x=>x[0]).join(", ");return warn("Chưa nhập: "+missing)}save("lastStaff",t.staffName);
 do{t.code="BH-"+today().replace(/-/g,"")+"-"+newId().slice(-4).toUpperCase()}while(tickets.some(x=>x.code===t.code));
 if(t.serial&&tickets.some(x=>x.serial===t.serial)&&!confirm("Mã sản phẩm này đã có phiếu. Vẫn tạo thêm?"))return;
 addCat(t.cat);if(t.sku||t.product){const known=findProduct(t.sku,t.product)||(!t.sku&&null);if(!known)upsert(null,{sku:t.sku,name:t.product,model:t.model,cat:t.cat,months:String(t.months)})}tickets.unshift(t);save("tickets",tickets);ticket(t);if(after)setTimeout(()=>after(t),300)};
-$("ok").onclick=()=>store();$("okp").onclick=()=>store(printTicket);$("okz").onclick=()=>store(sendZalo)}
+$("okz").insertAdjacentHTML("afterend",'<p id="warn" class="warn" role="alert"></p>');
+// Ghi ly do ngay duoi nut: mot so trinh duyet trong app khac khong hien hop thoai
+const warn=text=>{$("warn").textContent="⚠️ "+text;$("warn").scrollIntoView({block:"nearest"});alert(text)};
+const run=after=>{try{$("warn").textContent="";store(after)}catch(e){warn("Không lưu được phiếu: "+e.message)}};
+$("ok").onclick=()=>run();$("okp").onclick=()=>run(printTicket);$("okz").onclick=()=>run(sendZalo)}
 const printTicket=()=>window.AndroidApp?AndroidApp.print():print();
 
 const state=t=>{if(!t.start)return "Chưa kích hoạt";const left=Math.ceil((end(t.start,t.months)-date(today()))/864e5);return left>0?"Còn "+left+" ngày":"Hết hạn"};

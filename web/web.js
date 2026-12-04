@@ -24,10 +24,13 @@ const objs=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>
 let out="%PDF-1.4\n";const at=objs.map((o,i)=>{const p=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return p}),xref=out.length;
 out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+at.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
 return Uint8Array.from(out,ch=>ch.charCodeAt(0))}
+const SAFARI="Hãy mở trang này bằng Safari (bấm nút ⋯ rồi chọn Mở bằng trình duyệt).";
+const shareHint=(file,box)=>{if(!(navigator.canShare&&navigator.canShare({files:[file]})))el("p",{textContent:"Trình duyệt này không gửi file thẳng sang Zalo được. "+SAFARI},box)};
+if(/Zalo|FBAN|FBAV|Instagram/i.test(navigator.userAgent))el("p",{className:"warn noprint",textContent:"⚠️ Đang mở bên trong ứng dụng khác, một số nút có thể không chạy. "+SAFARI},document.querySelector("header").parentNode).scrollIntoView();
 async function sendPdf(json,title){try{const d=JSON.parse(json),file=new File([toPdf(await draw(d))],d.file,{type:"application/pdf"}),box=overlay();
 el("h2",{textContent:"Phiếu "+d.code},box);
 if(navigator.canShare&&navigator.canShare({files:[file]}))el("button",{textContent:title,onclick:()=>navigator.share({files:[file]}).then(()=>box.remove()).catch(()=>{})},box);
-el("a",{textContent:"📄 Mở / tải file PDF",href:URL.createObjectURL(file),download:d.file,target:"_blank"},box);closeButton(box,()=>box.remove())}catch(e){alert("Không tạo được file PDF")}}
+el("a",{textContent:"📄 Mở / tải file PDF",href:URL.createObjectURL(file),download:d.file,target:"_blank"},box);shareHint(file,box);closeButton(box,()=>box.remove())}catch(e){alert("Không tạo được file PDF")}}
 function scan(){const box=overlay(),view=el("div",{id:"web-reader"},box),reader=new Html5Qrcode(view.id);let closed=false,running=false;
 const close=()=>{if(closed)return;closed=true;(running?reader.stop():Promise.resolve()).catch(()=>{}).finally(()=>box.remove())};closeButton(box,close);
 reader.start({facingMode:"environment"},{fps:10},code=>{if(closed)return;close();onScan(code)},()=>{}).then(()=>{running=true;if(closed)reader.stop().finally(()=>box.remove())}).catch(()=>{close();alert("Không mở được camera. Hãy cho phép quyền Camera, hoặc dùng Đọc mã từ ảnh.")})}
@@ -36,7 +39,7 @@ input.onchange=async()=>{try{const code=await new Html5Qrcode(holder.id).scanFil
 function shareFile(name,base64){const file=new File([Uint8Array.from(atob(base64),ch=>ch.charCodeAt(0))],name,{type:"application/pdf"}),box=overlay();
 el("h2",{textContent:name},box);
 if(navigator.canShare&&navigator.canShare({files:[file]}))el("button",{textContent:"💬 Gửi qua Zalo",onclick:()=>navigator.share({files:[file]}).then(()=>box.remove()).catch(()=>{})},box);
-el("a",{textContent:"📄 Mở / tải file PDF",href:URL.createObjectURL(file),download:name,target:"_blank"},box);closeButton(box,()=>box.remove())}
+el("a",{textContent:"📄 Mở / tải file PDF",href:URL.createObjectURL(file),download:name,target:"_blank"},box);shareHint(file,box);closeButton(box,()=>box.remove())}
 window.AndroidApp={shareFile,scan,scanPhoto,qr:text=>{try{return qrImage(text)}catch(e){return""}},pdf:json=>sendPdf(json,"📤 Lưu / chia sẻ PDF"),share:json=>sendPdf(json,"💬 Gửi qua Zalo"),print:()=>window.print(),printA4:()=>window.print(),makePdfBytes:async json=>toPdf(await draw(JSON.parse(json)))};
 el("style",{textContent:".web-overlay{position:fixed;inset:0;z-index:99;background:#f2f2f7;padding:calc(env(safe-area-inset-top) + 20px) 16px;overflow:auto;text-align:center}.web-overlay a{display:block;margin-top:14px;font-weight:700}#web-reader{width:100%;max-width:420px;margin:auto}header{padding-top:env(safe-area-inset-top)}@media print{.web-overlay{display:none}}"},document.head);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
