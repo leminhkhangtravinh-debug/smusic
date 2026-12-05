@@ -376,6 +376,11 @@ body.live #pagesWrap{overflow:visible;padding:0}
  body[data-ratio=land] #stageBox{height:auto;aspect-ratio:16/9;max-height:62dvh}
 }
 @media(max-width:380px){.bt small{display:none}.chipB{padding:6px 6px;font-size:10.5px;gap:3px}.mcard{font-size:14.5px}.go{font-size:18px}}
+
+.addBar{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;margin:2px 0 8px;border-radius:18px;font-size:15.5px;font-weight:700;background:linear-gradient(135deg,rgba(10,132,255,.5),rgba(191,90,242,.5));border:1px solid rgba(255,255,255,.25)}
+.addBar b{font-size:22px;line-height:1}
+.grip{font-size:20px;color:#aab4dc;padding:4px 8px 4px 2px;touch-action:none;cursor:grab;user-select:none}
+.item.drag{opacity:.55}.item.dropT{box-shadow:0 -3px 0 #37a3ff}
 </style>
 </head>
 <body>
@@ -492,7 +497,7 @@ function add(type, props, select = true) {
   else if (type === 'camera' && l.fit && !layers().some(o => o.type === 'camera')) layers().splice(layers().findIndex(o => o.type !== 'bg') >>> 0, 0, l);
   else layers().push(l);
   keepInside(l);
-  if (select) { sel = l.id; tab = 'edit'; }
+  if (select) { sel = l.id; if (!keepTab) tab = 'edit'; }
   refresh();
   return l;
 }
@@ -1039,6 +1044,7 @@ function matchControls() {
     h('div', {className:'btns'}, btn('Đội nhà −1', () => goal('a', -1)), btn('Đội khách −1', () => goal('b', -1)), btn('0 - 0', () => { match.a = match.b = 0; goalAt = -1e9; save(); })),
     h('div', {className:'btns'}, btn(match.start ? '⏸ Dừng giờ' : '▶ Chạy giờ', () => { if (match.start) { match.base = elapsed(); match.start = null; } else match.start = Date.now(); refresh(); }), btn('Hiệp 1', () => set(0)), btn('Hiệp 2', () => set(2700)), btn('+1 phút', () => set(elapsed()+60)), btn('−1 phút', () => set(Math.max(0, elapsed()-60)))))];
 }
+let keepTab = false, addOpen = false;
 const PANELS = {
   add() {
     return [h('div', {className:'dock'}, ...DOCK.map(([name, label, a, b, fn]) => { const i = icon(name); i.style.setProperty('--a', a); i.style.setProperty('--b', b); return h('button', {onclick:fn}, i, h('span', {textContent:label})); }))];
@@ -1047,15 +1053,36 @@ const PANELS = {
   layers() {
     const list = [...layers()].reverse();
     const strip = h('div', {className:'scenes'}, ...scenes.map((s, i) => btn(s.name, () => goScene(i), i === cur ? 'on' : '')), btn('＋ Cảnh', addScene), btn('Xoá cảnh', deleteScene));
-    if (!list.length) return [strip, h('p', {className:'hint', textContent:'Chưa có layer. Mở tab Thêm hoặc chọn một Mẫu.'})];
-    return [strip, h('p', {className:'hint', textContent:'Layer ở trên cùng danh sách sẽ đè lên layer phía dưới.'}), ...list.map(l => {
+    
+    const dock = addOpen ? h('div', {className:'dock'}, ...DOCK.map(([name, label, a, b, fn]) => { const i = icon(name); i.style.setProperty('--a', a); i.style.setProperty('--b', b); return h('button', {onclick:() => { keepTab = true; try { fn(); } finally { keepTab = false; } }}, i, h('span', {textContent:label})); })) : null;
+    const addBtn = h('button', {className:'addBar', type:'button', onclick:() => { addOpen = !addOpen; refresh(); }}, h('b', {textContent:addOpen ? '✕' : '＋'}), h('span', {textContent:addOpen ? 'Đóng danh sách phần tử' : 'Thêm phần tử vào màn live'}));
+    const rows = list.map(l => {
       const sw = h('input', {type:'checkbox', className:'sw', checked:l.visible, title:'Bật/tắt'});
       sw.onclick = e => e.stopPropagation(); sw.onchange = () => { setVisible(l, sw.checked); refresh(); };
       const mv = (label, d) => btn(label, e => { e.stopPropagation(); move(l, d); }, 'mini');
-      return h('div', {className:`item${l.id === sel ? ' on' : ''}${l.visible ? '' : ' off'}`, onclick:() => { sel = l.id; tab = 'edit'; refresh(); }},
-        h('span', {className:'ico'}, l.type === 'sticker' ? l.emoji : icon(LAYER_ICON[l.type])), h('span', {className:'nm', textContent:l.name}),
+      const grip = h('span', {className:'grip', textContent:'☰', title:'Giữ và kéo để đổi thứ tự'});
+      const it = h('div', {className:`item${l.id === sel ? ' on' : ''}${l.visible ? '' : ' off'}`, onclick:() => { sel = l.id; tab = 'edit'; refresh(); }},
+        grip, h('span', {className:'ico'}, l.type === 'sticker' ? l.emoji : icon(LAYER_ICON[l.type])), h('span', {className:'nm', textContent:l.name}),
         mv('▲', 1), mv('▼', -1), btn('🗑', e => { e.stopPropagation(); removeLayer(l); }, 'mini'), sw);
-    })];
+      it.dataset.lid = l.id;
+      grip.onclick = e => e.stopPropagation();
+      grip.onpointerdown = e => {
+        e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); it.classList.add('drag');
+        const items = () => [...$('panel').querySelectorAll('.item[data-lid]')]; let tgt = null;
+        grip.onpointermove = ev => {
+          items().forEach(x => x.classList.remove('dropT')); tgt = items().find(x => { const r = x.getBoundingClientRect(); return ev.clientY >= r.top && ev.clientY < r.bottom; }) || null;
+          if (tgt && tgt !== it) tgt.classList.add('dropT');
+        };
+        grip.onpointerup = grip.onpointercancel = () => {
+          grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; it.classList.remove('drag'); items().forEach(x => x.classList.remove('dropT'));
+          if (!tgt || tgt === it) return;
+          const all = items(), above = all.indexOf(tgt) < all.indexOf(it), other = layers().find(o => o.id === +tgt.dataset.lid);
+          layers().splice(layers().indexOf(l), 1); const k = layers().indexOf(other); layers().splice(above ? k + 1 : k, 0, l); refresh();
+        };
+      };
+      return it;
+    });
+    return [strip, addBtn, dock, h('p', {className:'hint', textContent:'Giữ ☰ rồi kéo để đổi thứ tự. Layer ở trên cùng danh sách sẽ đè lên layer phía dưới.'}), ...rows];
   },
   edit() {
     const l = selected();
@@ -1963,7 +1990,7 @@ const PAGE_BUILD = {
       h('p', {className:'hint', textContent:'1080P cần máy mạnh và mạng tải lên từ 5 Mbps. Nếu giật, chọn 720P.'}),
       title('Tài khoản & dữ liệu'),
       group(h('div', {className:'btns'}, window.AndroidAccount ? btn('Đăng xuất các nền tảng', () => { AndroidAccount.logout(); toast('Đã xoá phiên đăng nhập trong app'); }) : null, btn('Xoá toàn bộ dữ liệu app', () => { if (confirm('Xoá mọi cài đặt, khoá luồng, lịch sử và bố cục đã lưu?')) { for (const k of Object.keys(localStorage)) if (k.startsWith('s-live')) localStorage.removeItem(k); location.reload(); } }, 'red'))),
-      h('p', {className:'hint', textContent:'S-Live Studio 2.4 • Khoá luồng chỉ lưu trên máy này. App không nhận và không lưu mật khẩu của TikTok, Facebook, YouTube.'})];
+      h('p', {className:'hint', textContent:'S-Live Studio 2.5 • Khoá luồng chỉ lưu trên máy này. App không nhận và không lưu mật khẩu của TikTok, Facebook, YouTube.'})];
   }
 };
 
@@ -2131,6 +2158,29 @@ function pasteKey(id) {
   if (!applyKey(id, url, key)) toast('Không đọc được khoá từ nội dung đã chép');
   else toast('Đã dán khoá ' + PLATFORMS.find(o => o.id === id).name);
 }
+// Mở app trên điện thoại, người dùng sao chép khoá rồi quay lại, app tự dán
+let pendingPlat = null;
+function openPhoneApp(p) {
+  pendingPlat = p.id;
+  if (window.AndroidAccount) { const ok = AndroidAccount.openApp(p.id, p.login); toast(ok ? 'Đã mở app ' + p.name + '. Sao chép khoá luồng rồi quay lại đây, app tự dán' : 'Máy chưa cài app ' + p.name + ', đã mở bằng trình duyệt'); }
+  else window.open(p.login, '_blank');
+}
+function openChrome(p) {
+  pendingPlat = p.id;
+  if (window.AndroidAccount) AndroidAccount.browser(p.login); else window.open(p.login, '_blank');
+  toast('Đăng nhập, sao chép khoá luồng rồi quay lại đây, app tự dán');
+}
+window.slResume = () => {
+  if (!pendingPlat || !window.AndroidAccount) return;
+  let t = ''; try { t = (AndroidAccount.clipboard() || '').trim(); } catch (_) {}
+  if (!t || t.length > 300) return;
+  const url = t.match(/rtmps?:\/\/[^\s"'<>]+/i)?.[0] || '', rest = t.replace(url, '').trim().split(/\s+/).pop() || '';
+  const key = url ? rest : t;
+  const okKey = /^[a-z0-9]{4}(-[a-z0-9]{4}){4}$/i.test(key) || /^FB-\d+-\d+-[\w-]+$/.test(key) || (pendingPlat === 'tiktok' && /^[\w-]{16,}$/.test(key)) || !!url;
+  if (!okKey) return;
+  const id = pendingPlat; pendingPlat = null;
+  if (applyKey(id, url, /^rtmps?:/i.test(key) ? '' : key)) toast('Đã tự dán khoá ' + PLATFORMS.find(o => o.id === id).name);
+};
 function openLogin(p) {
   if (window.AndroidAccount) AndroidAccount.open(p.id, p.name, p.login);
   else window.open(p.login, '_blank');
@@ -2144,11 +2194,11 @@ function connectPanel() {
     const key = f(['key','Khoá luồng','password']); key.querySelector('input').placeholder = 'Dán khoá vào đây';
     const server = f(['server','Máy chủ','text']); server.querySelector('input').placeholder = 'rtmp://…';
     const st = stateText(p.id);
-    const quick = p.login ? [h('div', {className:'btns'}, btn('🔐 Đăng nhập & lấy khoá', () => openLogin(p), 'blue'), btn('📋 Dán khoá đã chép', () => pasteKey(p.id)))] : [];
+    const quick = p.login ? [h('div', {className:'btns'}, btn('📱 Mở app ' + p.name + ' trên máy', () => openPhoneApp(p), 'blue'), btn('🌐 Mở bằng Chrome', () => openChrome(p)), btn('🔐 Đăng nhập trong app', () => openLogin(p)), btn('📋 Dán khoá đã chép', () => pasteKey(p.id)))] : [];
     out.push(title(p.name), group(f(['on', 'Phát lên ' + p.name, 'switch']), ...quick, server, key, h('div', {id:'st-' + p.id, className:'state ' + st.cls, textContent:st.text}), h('p', {className:'hint', textContent:p.page})));
   }
   if (window.AndroidAccount) out.push(title('Tài khoản'), group(h('div', {className:'btns'}, btn('Đăng xuất tất cả tài khoản', () => { AndroidAccount.logout(); toast('Đã xoá phiên đăng nhập trong app'); }, 'red'))),
-    h('p', {className:'hint', textContent:'Mật khẩu chỉ gõ trên trang chính thức của YouTube / Facebook / TikTok, app không nhận và không lưu mật khẩu. Các nền tảng không cho app ngoài phát live bằng mật khẩu, nên app đọc khoá luồng ngay trên trang sau khi bạn đăng nhập. Khoá Facebook có thể đổi mỗi lần tạo buổi live.'}));
+    h('p', {className:'hint', textContent:'Mật khẩu chỉ gõ trên trang chính thức của YouTube / Facebook / TikTok, app không nhận và không lưu mật khẩu. Các nền tảng không cho app ngoài phát live bằng mật khẩu. App TikTok, Facebook, YouTube trên điện thoại cũng không hiện khoá luồng: khoá nằm ở YouTube Studio, Facebook Live Producer (trang web) hoặc TikTok LIVE Studio (cần tài khoản đủ điều kiện). Hãy mở bằng Chrome, sao chép khoá, quay lại app sẽ tự dán. Google và TikTok hay chặn đăng nhập trong khung nhúng, khi đó dùng Chrome. Khoá Facebook có thể đổi mỗi lần tạo buổi live.'}));
   out.push(title('Chất lượng'), group(field(conn, ['kbps','Tốc độ gửi','select',[[1500,'1.5 Mbps (mạng yếu)'],[2500,'2.5 Mbps (khuyên dùng)'],[4000,'4 Mbps (mạng mạnh)']]], saveConn)),
     h('p', {className:'hint', textContent:'Phát nhiều nơi cùng lúc thì mạng tải lên phải gấp từng ấy lần.'}));
   return out;

@@ -125,6 +125,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.slResume&&window.slResume()", null);
+    }
+
+    @Override
     protected void onActivityResult(int code, int result, Intent data) {
         if (code == ACCOUNT) {
             if (result == RESULT_OK && data != null) {
@@ -188,6 +194,22 @@ public class MainActivity extends Activity {
                 i.putExtra("id", id).putExtra("title", title).putExtra("url", url);
                 startActivityForResult(i, ACCOUNT);
             });
+        }
+
+        @JavascriptInterface
+        public boolean openApp(String id, String fallback) {
+            final String[] pk = "youtube".equals(id) ? new String[]{"com.google.android.youtube"}
+                    : "facebook".equals(id) ? new String[]{"com.facebook.katana", "com.facebook.lite"}
+                    : new String[]{"com.ss.android.ugc.trill", "com.zhiliaoapp.musically", "com.ss.android.ugc.aweme"};
+            for (String p : pk) {
+                Intent i = getPackageManager().getLaunchIntentForPackage(p);
+                if (i != null) {
+                    runOnUiThread(() -> { try { startActivity(i); } catch (Exception ignored) { } });
+                    return true;
+                }
+            }
+            if (fallback != null && fallback.startsWith("https://")) browser(fallback);
+            return false;
         }
 
         @JavascriptInterface
