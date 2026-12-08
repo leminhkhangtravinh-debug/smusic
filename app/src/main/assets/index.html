@@ -381,6 +381,20 @@ body.live #pagesWrap{overflow:visible;padding:0}
 .addBar b{font-size:22px;line-height:1}
 .grip{font-size:20px;color:#aab4dc;padding:4px 8px 4px 2px;touch-action:none;cursor:grab;user-select:none}
 .item.drag{opacity:.55}.item.dropT{box-shadow:0 -3px 0 #37a3ff}
+
+#split{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:linear-gradient(#0a1030,#05071a);padding-top:env(safe-area-inset-top)}
+.spHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+.spHead b{font-size:17px}.spHead button{padding:8px 14px;border-radius:99px}.spHead .dn{background:linear-gradient(135deg,#0a84ff,#5e5ce6);font-weight:700}
+.spStage{flex:1;min-height:0;display:grid;place-items:center;padding:4px 10px;background:repeating-conic-gradient(#1b2250 0 25%,#141a3e 0 50%) 0 0/20px 20px}
+#spCv{max-width:100%;max-height:100%;touch-action:none;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.spPanel{padding:10px 12px max(12px,env(safe-area-inset-bottom));background:rgba(20,28,64,.92);border-top:1px solid var(--cardline);border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:8px}
+.spPanel .hint{margin:0;font-size:12.5px}
+.spTools3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.spTools3 button{padding:10px 2px;font-size:13px;border-radius:14px}.spTools3 button.on{background:linear-gradient(135deg,#ff9f0a,#ff375f);font-weight:700}
+.spRange{display:flex;align-items:center;gap:10px;font-size:13px}.spRange span{width:104px;color:#c8d0f0}.spRange input{flex:1}
+.spBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.spBtns button{padding:9px 2px;font-size:13px;border-radius:14px}
+.spKey{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#c8d0f0}
+.spCut{padding:15px;font-size:16px;font-weight:800;border-radius:18px;background:linear-gradient(135deg,#ff375f,#bf5af2)}
 </style>
 </head>
 <body>
@@ -494,7 +508,7 @@ function newLayer(type, props = {}) {
 function add(type, props, select = true) {
   const l = newLayer(type, props);
   if (type === 'bg') layers().unshift(l);
-  else if (type === 'camera' && l.fit && !layers().some(o => o.type === 'camera')) layers().splice(layers().findIndex(o => o.type !== 'bg') >>> 0, 0, l);
+  else if (type === 'camera' && l.fit && !layers().some(o => o.type === 'camera')) layers().splice(layers().findIndex(o => o.type !== 'bg' && !o.splitBase) >>> 0, 0, l);
   else layers().push(l);
   keepInside(l);
   if (select) { sel = l.id; if (!keepTab) tab = 'edit'; }
@@ -1994,6 +2008,99 @@ const PAGE_BUILD = {
   }
 };
 
+/* ===== Tách lớp ảnh: cắt vật thể phía trước để chèn người (phông xanh) vào giữa ===== */
+function coverW(l) { const m = media.get(l.media); if (!m) return l.w; const el = m.el, a = el.naturalWidth / el.naturalHeight; return Math.max(1, H * a / W); }
+function coverFix() { for (const s of scenes) for (const l of s.layers) if (l.cover) l.w = coverW(l); }
+const SP = {};
+async function openSplitter(file) {
+  let loaded; try { loaded = await loadImage(file); } catch (e) { return toast(e.message); }
+  const img = loaded.el, k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * k), hh = Math.round(img.naturalHeight * k);
+  const sc = document.createElement('canvas'); sc.width = w; sc.height = hh;
+  const sx = sc.getContext('2d', {willReadFrequently:true}); sx.drawImage(img, 0, 0, w, hh);
+  const sd = sx.getImageData(0, 0, w, hh).data;
+  Object.assign(SP, {w, h:hh, sc, sd, sel:new Uint8Array(w * hh), undo:[], tool:'wand', base:null, n:0, name:file.name.replace(/\.[^.]+$/, '')});
+  const ov = document.createElement('canvas'); ov.width = w; ov.height = hh; const ox = ov.getContext('2d');
+  const cv = h('canvas', {id:'spCv', width:w, height:hh}), cx = cv.getContext('2d');
+  let raf = 0;
+  const render = () => {
+    raf = 0; cx.clearRect(0, 0, w, hh); cx.drawImage(sc, 0, 0);
+    const id = ox.createImageData(w, hh), p = id.data, s = SP.sel;
+    for (let i = 0; i < s.length; i++) if (s[i]) { const j = i * 4; p[j] = 255; p[j + 1] = 55; p[j + 2] = 95; p[j + 3] = 130; }
+    ox.putImageData(id, 0, 0); cx.drawImage(ov, 0, 0);
+  };
+  const draw = () => { if (!raf) raf = requestAnimationFrame(render); };
+  const snap = () => { SP.undo.push(SP.sel.slice()); if (SP.undo.length > 12) SP.undo.shift(); };
+  const tol = h('input', {type:'range', min:4, max:90, value:28}), size = h('input', {type:'range', min:6, max:140, value:44}), soft = h('input', {type:'range', min:0, max:14, value:3});
+  const pos = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * w / r.width), Math.round((e.clientY - r.top) * hh / r.height)]; };
+  const wand = (px, py, add) => {
+    if (px < 0 || py < 0 || px >= w || py >= hh) return;
+    const i0 = (py * w + px) * 4, r0 = sd[i0], g0 = sd[i0 + 1], b0 = sd[i0 + 2], thr = (+tol.value * 1.6) ** 2 * 3, seen = new Uint8Array(w * hh), st = [py * w + px], s = SP.sel;
+    seen[st[0]] = 1;
+    while (st.length) {
+      const q = st.pop(), x = q % w, y = (q / w) | 0, j = q * 4, dr = sd[j] - r0, dg = sd[j + 1] - g0, db = sd[j + 2] - b0;
+      if (dr * dr + dg * dg + db * db > thr) continue;
+      s[q] = add ? 255 : 0;
+      if (x > 0 && !seen[q - 1]) { seen[q - 1] = 1; st.push(q - 1); } if (x < w - 1 && !seen[q + 1]) { seen[q + 1] = 1; st.push(q + 1); }
+      if (y > 0 && !seen[q - w]) { seen[q - w] = 1; st.push(q - w); } if (y < hh - 1 && !seen[q + w]) { seen[q + w] = 1; st.push(q + w); }
+    }
+  };
+  const brush = (px, py, add) => {
+    const r = +size.value * w / 720 / 2, s = SP.sel, r2 = r * r;
+    for (let y = Math.max(0, Math.floor(py - r)); y <= Math.min(hh - 1, Math.ceil(py + r)); y++) for (let x = Math.max(0, Math.floor(px - r)); x <= Math.min(w - 1, Math.ceil(px + r)); x++) if ((x - px) ** 2 + (y - py) ** 2 <= r2) s[y * w + x] = add ? 255 : 0;
+  };
+  let down = false, last = null;
+  cv.onpointerdown = e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); const [px, py] = pos(e); snap();
+    if (SP.tool === 'wand' || SP.tool === 'wandm') { wand(px, py, SP.tool === 'wand'); draw(); return; }
+    down = true; last = [px, py]; brush(px, py, SP.tool === 'brush'); draw();
+  };
+  cv.onpointermove = e => {
+    if (!down) return; const [px, py] = pos(e), [lx, ly] = last, n = Math.max(1, Math.ceil(Math.hypot(px - lx, py - ly) / 4));
+    for (let i = 1; i <= n; i++) brush(lx + (px - lx) * i / n, ly + (py - ly) * i / n, SP.tool === 'brush'); last = [px, py]; draw();
+  };
+  cv.onpointerup = cv.onpointercancel = () => { down = false; };
+  const toolBtns = {};
+  const setTool = t => { SP.tool = t; for (const [id, b] of Object.entries(toolBtns)) b.classList.toggle('on', id === t); };
+  const TOOLS = [['wand', '🪄 Đũa thần'], ['wandm', '🪄 Trừ'], ['brush', '🖌 Tô'], ['erase', '⌫ Tẩy']];
+  const toolRow = h('div', {className:'spTools3'}, ...TOOLS.map(([id, label]) => (toolBtns[id] = h('button', {type:'button', textContent:label, onclick:() => setTool(id)}))));
+  const slider = (label, input) => h('label', {className:'spRange'}, h('span', {textContent:label}), input);
+  const keyChk = h('input', {type:'checkbox', className:'sw', checked:true});
+  const close = () => { cancelAnimationFrame(raf); root.remove(); URL.revokeObjectURL(loaded.url); refresh(); };
+  const cut = async () => {
+    const s = SP.sel; let any = false; for (let i = 0; i < s.length; i++) if (s[i]) { any = true; break; }
+    if (!any) return toast('Chưa chọn vùng nào. Chạm đũa thần vào vật thể hoặc tô bằng cọ');
+    const mk = document.createElement('canvas'); mk.width = w; mk.height = hh; const mx = mk.getContext('2d'), id = mx.createImageData(w, hh);
+    for (let i = 0; i < s.length; i++) id.data[i * 4 + 3] = s[i];
+    mx.putImageData(id, 0, 0);
+    const bl = document.createElement('canvas'); bl.width = w; bl.height = hh; const bx = bl.getContext('2d'); if (+soft.value) bx.filter = `blur(${+soft.value * w / 1280}px)`; bx.drawImage(mk, 0, 0);
+    const out = document.createElement('canvas'); out.width = w; out.height = hh; const ux = out.getContext('2d'); ux.drawImage(sc, 0, 0); ux.globalCompositeOperation = 'destination-in'; ux.drawImage(bl, 0, 0);
+    const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+    if (!SP.base) {
+      const bb = await new Promise(r => sc.toBlob(r, 'image/jpeg', .92)), b = await loadImage(bb), bid = uid++; media.set(bid, {kind:'image', el:b.el, url:b.url});
+      const l = add('image', {media:bid, name:'Phông ' + SP.name, x:.5, y:.5, locked:true, cover:true, splitBase:true, enter:'fade'}, false); l.w = coverW(l);
+      const arr = layers(); arr.splice(arr.indexOf(l), 1); const ix = arr.findIndex(o => o.type !== 'bg'); arr.splice(ix < 0 ? arr.length : ix, 0, l); SP.base = l;
+      if (keyChk.checked) for (const c of layers()) if (c.type === 'camera' && !c.key && (!c.ai || c.ai === 'off')) c.key = true;
+    }
+    const f = await loadImage(blob), fid = uid++; media.set(fid, {kind:'image', el:f.el, url:f.url});
+    const fl = add('image', {media:fid, name:'Lớp trước ' + (++SP.n), x:.5, y:.5, locked:true, cover:true, splitFront:true, enter:'fade'}, false); fl.w = coverW(fl);
+    SP.sel.fill(0); SP.undo.length = 0; draw(); refresh();
+    toast('Đã tách “Lớp trước ' + SP.n + '”. Camera nằm giữa phông và lớp trước. Cắt thêm hoặc bấm Xong');
+  };
+  const root = h('div', {id:'split'},
+    h('div', {className:'spHead'}, h('button', {type:'button', textContent:'✕', onclick:close}), h('b', {textContent:'Tách lớp ảnh'}), h('button', {type:'button', className:'dn', textContent:'Xong', onclick:close})),
+    h('div', {className:'spStage'}, cv),
+    h('div', {className:'spPanel'},
+      h('p', {className:'hint', textContent:'Chọn vật thể muốn đặt phía TRƯỚC người (bàn, cây, ghế…) rồi bấm Tách. Phần ảnh còn lại là phông phía sau.'}),
+      toolRow, slider('Độ nhạy đũa', tol), slider('Cỡ cọ', size), slider('Làm mềm viền', soft),
+      h('div', {className:'spBtns'}, h('button', {type:'button', textContent:'↶ Hoàn tác', onclick:() => { const u = SP.undo.pop(); if (u) { SP.sel = u; draw(); } }}),
+        h('button', {type:'button', textContent:'Xoá chọn', onclick:() => { snap(); SP.sel.fill(0); draw(); }}),
+        h('button', {type:'button', textContent:'Đảo vùng chọn', onclick:() => { snap(); for (let i = 0; i < SP.sel.length; i++) SP.sel[i] = SP.sel[i] ? 0 : 255; draw(); }})),
+      h('label', {className:'spKey'}, h('span', {textContent:'Tự bật xoá phông xanh cho camera'}), keyChk),
+      h('button', {type:'button', className:'spCut', textContent:'✂  Tách vùng chọn thành layer phía trước', onclick:() => cut().catch(e => { console.error(e); toast('Lỗi tách lớp: ' + e.message); })})));
+  document.body.append(root); setTool('wand'); render();
+}
+
 const TABS = [[null,'live','Live'],['add','add','Thêm'],['layers','layers','Layer'],['shop','bag','Sản phẩm'],['studio','film','Mẫu'],['replay','replay','Replay'],['more','more','Khác']];
 const SUB = {edit:'Chỉnh sửa', beauty:'Làm đẹp', audio:'Âm thanh', connect:'Kết nối', comments:'Bình luận', fx:'Hiệu ứng', sched:'Hẹn giờ', scenes:'Cảnh quay'};
 function openTab(t) { closeInline(); tab = t; refresh(); }
@@ -2012,6 +2119,7 @@ const DOCK = [
   ['camera','Camera','#0a84ff','#0040dd', () => { const used = [...media.values()].filter(m => m.kind === 'camera').map(m => m.stream.getVideoTracks()[0].getSettings().deviceId); addCamera(cameras.find(c => used.length && !used.includes(c.deviceId))?.deviceId); }],
   ['video','Video','#bf5af2','#7d2ae8', () => pickFile('video/*', true, addVideos)],
   ['photo','Ảnh','#30d158','#0a8f3c', () => pickFile('image/*', true, addImages)],
+  ['layers','Tách lớp ảnh','#ff9f0a','#e0670a', () => pickFile('image/*', false, ([f]) => f && openSplitter(f))],
   ['logo','Logo xoay','#64d2ff','#5e5ce6', addLogo],
   ['text','Chạy chữ','#ff9f0a','#e0670a', () => add('text')],
   ['star','Icon','#ff375f','#bf2a8c', () => add('sticker', {enter:'pop'})],
@@ -2034,7 +2142,7 @@ function fitStage() {
   else Object.assign(s.style, {width:W*k+'px', height:H*k+'px', left:(b.clientWidth-W*k)/2+'px', top:(b.clientHeight-H*k)/2+'px'});
 }
 function setRatio(v) {
-  ratio = v === 'port' ? 'port' : 'land'; { const long = Math.round(res*16/9/2)*2; [W, H] = ratio === 'port' ? [res, long] : [long, res]; document.body.dataset.ratio = ratio; }
+  ratio = v === 'port' ? 'port' : 'land'; { const long = Math.round(res*16/9/2)*2; [W, H] = ratio === 'port' ? [res, long] : [long, res]; document.body.dataset.ratio = ratio; coverFix(); }
   for (const c of [pg, ed, fadeC]) { c.width = W; c.height = H; }
   for (const s of scenes) s.layers.forEach(keepInside);
   document.querySelectorAll('#ratio button').forEach(b => b.classList.toggle('on', b.dataset.v === ratio));
